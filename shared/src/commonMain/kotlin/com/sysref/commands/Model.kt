@@ -36,7 +36,7 @@ enum class Platform(
     SUSE(
         "suse",
         "openSUSE",
-        "zypper, wicked, AppArmor",
+        "zypper, NetworkManager, SELinux",
         listOf("suse", "opensuse", "sles", "опенсюз", "сюзе"),
     ),
     ARCH(

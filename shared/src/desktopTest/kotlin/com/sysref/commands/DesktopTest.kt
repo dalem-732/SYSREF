@@ -70,6 +70,45 @@ class DesktopTest {
     }
 
     @Test
+    fun newSectionsArePopulatedAndKeyCommandsExist() {
+        val commands = parseCommands(File("src/commonMain/composeResources/files/commands.json").readText())
+        val counts = commands.groupingBy { it.category }.eachCount()
+        listOf("kubernetes", "nginx", "selinux", "git", "nettools").forEach { id ->
+            assertTrue((counts[id] ?: 0) > 0, id)
+        }
+        val ids = commands.map { it.id }.toSet()
+        listOf(
+            "linux/kubernetes/kubectl get pods",
+            "linux/kubernetes/kubectl delete -f <файл.yaml>",
+            "linux/kubernetes/helm uninstall <релиз>",
+            "linux/nginx/nginx -t",
+            "linux/nginx/nginx -s reload",
+            "linux/selinux/getenforce",
+            "linux/selinux/setenforce 0",
+            "linux/selinux/restorecon -Rv <путь>",
+            "linux/selinux/semanage fcontext -l",
+            "linux/selinux/audit2allow -w -a",
+            "linux/git/git reset --hard",
+            "linux/git/git push --force",
+            "linux/git/git clean -fdx",
+            "linux/network/ss -tulpn",
+            "linux/nettools/tcpdump -i <интерфейс>",
+            "linux/nettools/dig <имя>",
+            "linux/nettools/mtr <хост>",
+            "linux/nettools/nmap <хост>",
+            "linux/nettools/curl -v <url>",
+        ).forEach { id -> assertTrue(id in ids, id) }
+        val dangerous = commands.filter { it.danger }.map { it.id }.toSet()
+        listOf(
+            "linux/git/git reset --hard",
+            "linux/git/git push --force",
+            "linux/git/git clean -fdx",
+            "linux/kubernetes/kubectl delete -f <файл.yaml>",
+            "linux/selinux/setenforce 0",
+        ).forEach { id -> assertTrue(id in dangerous, id) }
+    }
+
+    @Test
     fun favoritesFileLocation() {
         val win = defaultFavoritesFile("Windows 11", { if (it == "APPDATA") "C:\\Users\\a\\AppData\\Roaming" else null }, "C:\\Users\\a")
         assertTrue(win.path.endsWith("favorites.json") && win.path.contains("SYSREF"))

@@ -66,4 +66,11 @@ class LocalizationTest {
         Category.entries.forEach { assertTrue("category_${it.id}" in en, it.id) }
         assertEquals("Пакеты", read("values-ru").strings["category_packages"])
     }
+
+    @Test
+    fun openSuseBlurbMatchesLeap16() {
+        val expected = "zypper, NetworkManager, SELinux"
+        assertEquals(expected, read("values").strings["platform_suse_blurb"])
+        assertEquals(expected, read("values-ru").strings["platform_suse_blurb"])
+    }
 }

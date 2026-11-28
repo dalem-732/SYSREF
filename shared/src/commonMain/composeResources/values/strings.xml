@@ -37,7 +37,7 @@
     <string name="platform_rhel_title">RHEL/Fedora</string>
     <string name="platform_rhel_blurb">dnf, firewalld, SELinux</string>
     <string name="platform_suse_title">openSUSE</string>
-    <string name="platform_suse_blurb">zypper, wicked, AppArmor</string>
+    <string name="platform_suse_blurb">zypper, NetworkManager, SELinux</string>
     <string name="platform_arch_title">Arch</string>
     <string name="platform_arch_blurb">pacman, systemd</string>
     <string name="platform_linux_title">Common Linux</string>
