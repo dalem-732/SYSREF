@@ -48,7 +48,7 @@ enum class Platform(
     LINUX(
         "linux",
         "Общие для Linux",
-        "файлы, systemd, сеть, LVM, git, docker",
+        "файлы, systemd, сеть, LVM, git, Kubernetes, nginx, SELinux",
         listOf("linux", "линукс", "gnu"),
     ),
     CMD(
@@ -95,6 +95,21 @@ enum class Category(
     TASKS("tasks", "Задачи", listOf("задачи", "задача", "планировщик", "schtasks", "tasks")),
     REGISTRY("registry", "Реестр", listOf("реестр", "registry", "reg")),
     AD("ad", "AD, DNS и DHCP", listOf("active directory", "домен", "ад", "domain")),
+    KUBERNETES(
+        "kubernetes",
+        "Kubernetes",
+        listOf("kubernetes", "kubectl", "k8s", "helm", "кубернетес", "кубер", "кластер", "cluster", "pods", "поды"),
+    ),
+    NGINX(
+        "nginx",
+        "nginx",
+        listOf("nginx", "энжинкс", "нжинкс", "веб-сервер", "web server", "reverse proxy", "прокси", "certbot"),
+    ),
+    SELINUX(
+        "selinux",
+        "SELinux",
+        listOf("selinux", "селинукс", "контексты", "context", "avc", "mac", "semanage", "policy", "политика"),
+    ),
 }
 
 private val platformsById = Platform.entries.associateBy { it.id }

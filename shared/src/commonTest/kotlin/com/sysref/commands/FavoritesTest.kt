@@ -104,4 +104,19 @@ class FavoritesTest {
         platform: String,
         category: String,
     ) = CommandEntry(command, description, platform, category, index)
+
+    @Test
+    fun migrationMovesSelinuxFavoritesAndKeepsOthers() {
+        val old = setOf("rhel/logs/getenforce", "rhel/logs/restorecon -Rv <путь>", commands[0].id)
+        assertEquals(
+            setOf("linux/selinux/getenforce", "linux/selinux/restorecon -Rv <путь>", commands[0].id),
+            migrateFavorites(old),
+        )
+    }
+
+    @Test
+    fun migrationIsIdempotent() {
+        val once = migrateFavorites(setOf("rhel/logs/setenforce 0", "debian/packages/apt update"))
+        assertEquals(once, migrateFavorites(once))
+    }
 }

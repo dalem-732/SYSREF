@@ -4949,127 +4949,127 @@
     {
       "command": "getenforce",
       "description": "Режим SELinux: Enforcing, Permissive или Disabled.",
-      "platform": "rhel",
-      "category": "logs"
+      "platform": "linux",
+      "category": "selinux"
     },
     {
       "command": "setenforce 0",
       "description": "Перевести SELinux в Permissive до перезагрузки. Правила не применяются, нарушения пишутся.",
-      "platform": "rhel",
-      "category": "logs",
+      "platform": "linux",
+      "category": "selinux",
       "danger": true
     },
     {
       "command": "setenforce 1",
       "description": "Вернуть SELinux в Enforcing, если он не выключен в конфиге полностью.",
-      "platform": "rhel",
-      "category": "logs"
+      "platform": "linux",
+      "category": "selinux"
     },
     {
       "command": "sestatus",
       "description": "Подробный статус SELinux: режим, политика, как он включён.",
-      "platform": "rhel",
-      "category": "logs"
+      "platform": "linux",
+      "category": "selinux"
     },
     {
       "command": "ls -Z <файл>",
       "description": "Контекст SELinux у файла.",
-      "platform": "rhel",
-      "category": "logs"
+      "platform": "linux",
+      "category": "selinux"
     },
     {
       "command": "ps -eZ",
       "description": "Контексты SELinux процессов.",
-      "platform": "rhel",
-      "category": "logs"
+      "platform": "linux",
+      "category": "selinux"
     },
     {
       "command": "id -Z",
       "description": "Контекст текущего пользователя.",
-      "platform": "rhel",
-      "category": "logs"
+      "platform": "linux",
+      "category": "selinux"
     },
     {
       "command": "restorecon -Rv <путь>",
       "description": "Вернуть контексты файлов к тому, что задано политикой.",
-      "platform": "rhel",
-      "category": "logs"
+      "platform": "linux",
+      "category": "selinux"
     },
     {
       "command": "semanage fcontext -l",
       "description": "Правила контекстов файлов. Пакет policycoreutils-python-utils.",
-      "platform": "rhel",
-      "category": "logs"
+      "platform": "linux",
+      "category": "selinux"
     },
     {
       "command": "semanage fcontext -a -t httpd_sys_content_t '/srv/www(/.*)?'",
       "description": "Запомнить контекст для дерева /srv/www. После этого нужен restorecon.",
-      "platform": "rhel",
-      "category": "logs"
+      "platform": "linux",
+      "category": "selinux"
     },
     {
       "command": "semanage port -l",
       "description": "Каким типам SELinux принадлежат порты.",
-      "platform": "rhel",
-      "category": "logs"
+      "platform": "linux",
+      "category": "selinux"
     },
     {
       "command": "semanage port -a -t http_port_t -p tcp 8080",
       "description": "Разрешить типу http слушать TCP 8080.",
-      "platform": "rhel",
-      "category": "logs"
+      "platform": "linux",
+      "category": "selinux"
     },
     {
       "command": "semanage boolean -l",
       "description": "Переключатели SELinux и их описание.",
-      "platform": "rhel",
-      "category": "logs"
+      "platform": "linux",
+      "category": "selinux"
     },
     {
       "command": "getsebool -a",
       "description": "Все логические переключатели SELinux и их значения.",
-      "platform": "rhel",
-      "category": "logs"
+      "platform": "linux",
+      "category": "selinux"
     },
     {
       "command": "setsebool httpd_can_network_connect on",
       "description": "Разрешить httpd выходить в сеть до перезагрузки.",
-      "platform": "rhel",
-      "category": "logs"
+      "platform": "linux",
+      "category": "selinux"
     },
     {
       "command": "setsebool -P httpd_can_network_connect on",
       "description": "То же постоянно, с записью в политику.",
-      "platform": "rhel",
-      "category": "logs"
+      "platform": "linux",
+      "category": "selinux"
     },
     {
       "command": "audit2allow -w -a",
       "description": "Объяснить, почему SELinux отказал, по текущему журналу аудита.",
-      "platform": "rhel",
-      "category": "logs"
+      "platform": "linux",
+      "category": "selinux"
     },
     {
       "command": "audit2allow -a -M <модуль>",
       "description": "Собрать локальный модуль политики по отказам из журнала. Ставить модуль стоит только поняв, что он разрешает.",
-      "platform": "rhel",
-      "category": "logs"
+      "platform": "linux",
+      "category": "selinux"
     },
     {
       "command": "sealert -a /var/log/audit/audit.log",
       "description": "Разобрать отказы SELinux человеческим языком. Пакет setroubleshoot-server.",
-      "platform": "rhel",
-      "category": "logs"
+      "platform": "linux",
+      "category": "selinux"
     },
     {
       "command": "fixfiles onboot",
       "description": "Запланировать полную переразметку контекстов на следующую загрузку.",
-      "platform": "rhel",
-      "category": "logs"
+      "platform": "linux",
+      "category": "selinux"
     },
     {
       "command": "aa-status",
-      "description": "Состояние AppArmor. На openSUSE по умолчанию используется AppArmor, не SELinux.",
+      "description": "Состояние AppArmor. До Leap 15 это защита по умолчанию. В Leap 16 по умолчанию SELinux, AppArmor нужно ставить отдельно.",
       "platform": "suse",
       "category": "logs"
     },
@@ -10461,6 +10461,1607 @@
       "description": "На каких интерфейсах слушает DHCP.",
       "platform": "ps",
       "category": "ad"
+    },
+    {
+      "command": "git status -s",
+      "description": "Короткий статус: по две буквы на файл, слева индекс, справа рабочий каталог.",
+      "platform": "linux",
+      "category": "git"
+    },
+    {
+      "command": "git branch -a",
+      "description": "Все ветки: локальные и удалённые (remotes/origin/...).",
+      "platform": "linux",
+      "category": "git"
+    },
+    {
+      "command": "git branch -d <ветка>",
+      "description": "Удалить ветку, если она уже влита. Иначе git откажется.",
+      "platform": "linux",
+      "category": "git"
+    },
+    {
+      "command": "git branch -D <ветка>",
+      "description": "Удалить ветку принудительно, даже с невлитыми коммитами. Вернуть можно только через reflog.",
+      "platform": "linux",
+      "category": "git",
+      "danger": true
+    },
+    {
+      "command": "git branch --set-upstream-to=origin/<ветка>",
+      "description": "Привязать текущую ветку к удалённой, чтобы работали git pull и git push без аргументов.",
+      "platform": "linux",
+      "category": "git"
+    },
+    {
+      "command": "git clone --branch <ветка> <url>",
+      "description": "Клонировать репозиторий и сразу переключиться на нужную ветку.",
+      "platform": "linux",
+      "category": "git"
+    },
+    {
+      "command": "git switch -",
+      "description": "Вернуться на предыдущую ветку.",
+      "platform": "linux",
+      "category": "git"
+    },
+    {
+      "command": "git log --graph --all --oneline",
+      "description": "Дерево всех веток в одну строку на коммит.",
+      "platform": "linux",
+      "category": "git"
+    },
+    {
+      "command": "git log -p <файл>",
+      "description": "История изменений файла вместе с диффами.",
+      "platform": "linux",
+      "category": "git"
+    },
+    {
+      "command": "git log -S'<строка>' --oneline",
+      "description": "Найти коммиты, в которых строка появилась или исчезла.",
+      "platform": "linux",
+      "category": "git"
+    },
+    {
+      "command": "git log <ветка1>..<ветка2> --oneline",
+      "description": "Коммиты, которые есть во второй ветке и отсутствуют в первой.",
+      "platform": "linux",
+      "category": "git"
+    },
+    {
+      "command": "git shortlog -sn",
+      "description": "Сколько коммитов у каждого автора.",
+      "platform": "linux",
+      "category": "git"
+    },
+    {
+      "command": "git diff HEAD",
+      "description": "Все изменения относительно последнего коммита: и в индексе, и в рабочем каталоге.",
+      "platform": "linux",
+      "category": "git"
+    },
+    {
+      "command": "git commit --amend",
+      "description": "Переделать последний коммит: добавить проиндексированное и поправить сообщение. Опубликованный коммит так лучше не менять.",
+      "platform": "linux",
+      "category": "git"
+    },
+    {
+      "command": "git commit --amend --no-edit",
+      "description": "Добавить проиндексированные изменения в последний коммит с прежним сообщением.",
+      "platform": "linux",
+      "category": "git"
+    },
+    {
+      "command": "git rm --cached <файл>",
+      "description": "Перестать отслеживать файл, оставив его на диске (например, после добавления в .gitignore).",
+      "platform": "linux",
+      "category": "git"
+    },
+    {
+      "command": "git revert -m 1 <merge-коммит>",
+      "description": "Откатить слияние, оставив первого родителя (основную ветку) основной линией.",
+      "platform": "linux",
+      "category": "git"
+    },
+    {
+      "command": "git reset --hard",
+      "description": "Выбросить все незакоммиченные изменения в отслеживаемых файлах. Вернуть нельзя.",
+      "platform": "linux",
+      "category": "git",
+      "danger": true
+    },
+    {
+      "command": "git reset --hard origin/<ветка>",
+      "description": "Привести локальную ветку точно к удалённой, потеряв локальные коммиты и правки.",
+      "platform": "linux",
+      "category": "git",
+      "danger": true
+    },
+    {
+      "command": "git clean -fdx",
+      "description": "Удалить неотслеживаемые файлы и каталоги вместе с игнорируемыми (сборки, .env). Вернуть нельзя.",
+      "platform": "linux",
+      "category": "git",
+      "danger": true
+    },
+    {
+      "command": "git stash -u",
+      "description": "Спрятать изменения вместе с неотслеживаемыми файлами.",
+      "platform": "linux",
+      "category": "git"
+    },
+    {
+      "command": "git stash drop",
+      "description": "Удалить последний stash.",
+      "platform": "linux",
+      "category": "git"
+    },
+    {
+      "command": "git stash clear",
+      "description": "Удалить все stash без возможности вернуть.",
+      "platform": "linux",
+      "category": "git",
+      "danger": true
+    },
+    {
+      "command": "git rebase -i HEAD~3",
+      "description": "Интерактивно переписать последние три коммита: объединить, переименовать, поменять местами.",
+      "platform": "linux",
+      "category": "git"
+    },
+    {
+      "command": "git rebase --abort",
+      "description": "Отменить перебазирование и вернуть ветку как была.",
+      "platform": "linux",
+      "category": "git"
+    },
+    {
+      "command": "git merge --abort",
+      "description": "Отменить слияние с конфликтами.",
+      "platform": "linux",
+      "category": "git"
+    },
+    {
+      "command": "git pull --ff-only",
+      "description": "Подтянуть изменения только если можно просто перемотать. Иначе остановиться, без неожиданных слияний.",
+      "platform": "linux",
+      "category": "git"
+    },
+    {
+      "command": "git push origin --delete <ветка-или-метка>",
+      "description": "Удалить ветку или метку на удалённом сервере.",
+      "platform": "linux",
+      "category": "git",
+      "danger": true
+    },
+    {
+      "command": "git push --force-with-lease",
+      "description": "Перезаписать удалённую ветку, но только если в ней нет чужих коммитов, которых вы не видели. Безопаснее --force.",
+      "platform": "linux",
+      "category": "git",
+      "danger": true
+    },
+    {
+      "command": "git push --force",
+      "description": "Перезаписать удалённую ветку без проверок. Чужие коммиты пропадут.",
+      "platform": "linux",
+      "category": "git",
+      "danger": true
+    },
+    {
+      "command": "git remote set-url origin <url>",
+      "description": "Сменить адрес удалённого репозитория.",
+      "platform": "linux",
+      "category": "git"
+    },
+    {
+      "command": "git bisect start",
+      "description": "Начать бинарный поиск коммита, сломавшего код.",
+      "platform": "linux",
+      "category": "git"
+    },
+    {
+      "command": "git bisect bad",
+      "description": "Отметить текущий коммит как плохой.",
+      "platform": "linux",
+      "category": "git"
+    },
+    {
+      "command": "git bisect good <коммит>",
+      "description": "Отметить известный хороший коммит. Git предложит следующий для проверки.",
+      "platform": "linux",
+      "category": "git"
+    },
+    {
+      "command": "git bisect reset",
+      "description": "Закончить bisect и вернуться на исходную ветку.",
+      "platform": "linux",
+      "category": "git"
+    },
+    {
+      "command": "git worktree add ../<каталог> <ветка>",
+      "description": "Выгрузить вторую ветку в соседний каталог, не трогая текущий.",
+      "platform": "linux",
+      "category": "git"
+    },
+    {
+      "command": "git submodule update --init --recursive",
+      "description": "Скачать и обновить все подмодули, включая вложенные.",
+      "platform": "linux",
+      "category": "git"
+    },
+    {
+      "command": "git grep -n '<строка>'",
+      "description": "Поиск по отслеживаемым файлам с номерами строк. Быстрее обычного grep.",
+      "platform": "linux",
+      "category": "git"
+    },
+    {
+      "command": "git config --global init.defaultBranch main",
+      "description": "Называть первую ветку в новых репозиториях main.",
+      "platform": "linux",
+      "category": "git"
+    },
+    {
+      "command": "git config --global pull.rebase true",
+      "description": "Делать git pull через rebase вместо слияния.",
+      "platform": "linux",
+      "category": "git"
+    },
+    {
+      "command": "kubectl version",
+      "description": "Версии клиента kubectl и сервера Kubernetes.",
+      "platform": "linux",
+      "category": "kubernetes"
+    },
+    {
+      "command": "kubectl cluster-info",
+      "description": "Адреса API-сервера и основных служб кластера.",
+      "platform": "linux",
+      "category": "kubernetes"
+    },
+    {
+      "command": "kubectl config get-contexts",
+      "description": "Список контекстов из kubeconfig. Текущий отмечен звёздочкой.",
+      "platform": "linux",
+      "category": "kubernetes"
+    },
+    {
+      "command": "kubectl config current-context",
+      "description": "Какой контекст (кластер) сейчас активен.",
+      "platform": "linux",
+      "category": "kubernetes"
+    },
+    {
+      "command": "kubectl config use-context <контекст>",
+      "description": "Переключиться на другой кластер.",
+      "platform": "linux",
+      "category": "kubernetes"
+    },
+    {
+      "command": "kubectl config set-context --current --namespace=<пространство>",
+      "description": "Сделать пространство имён по умолчанию для текущего контекста.",
+      "platform": "linux",
+      "category": "kubernetes"
+    },
+    {
+      "command": "kubectl get nodes -o wide",
+      "description": "Узлы кластера с версией, внутренним IP и ОС.",
+      "platform": "linux",
+      "category": "kubernetes"
+    },
+    {
+      "command": "kubectl get namespaces",
+      "description": "Список пространств имён.",
+      "platform": "linux",
+      "category": "kubernetes"
+    },
+    {
+      "command": "kubectl get pods",
+      "description": "Поды в текущем пространстве имён.",
+      "platform": "linux",
+      "category": "kubernetes"
+    },
+    {
+      "command": "kubectl get pods -A",
+      "description": "Поды во всех пространствах имён.",
+      "platform": "linux",
+      "category": "kubernetes"
+    },
+    {
+      "command": "kubectl get pods -o wide",
+      "description": "Поды с IP и узлом, на котором они запущены.",
+      "platform": "linux",
+      "category": "kubernetes"
+    },
+    {
+      "command": "kubectl get pods -n <пространство>",
+      "description": "Поды в указанном пространстве имён.",
+      "platform": "linux",
+      "category": "kubernetes"
+    },
+    {
+      "command": "kubectl get pods -l app=<имя>",
+      "description": "Поды с меткой app=<имя>.",
+      "platform": "linux",
+      "category": "kubernetes"
+    },
+    {
+      "command": "kubectl get pods -A --field-selector=status.phase!=Running",
+      "description": "Поды всех пространств, которые сейчас не в статусе Running.",
+      "platform": "linux",
+      "category": "kubernetes"
+    },
+    {
+      "command": "kubectl get deployments",
+      "description": "Деплойменты и сколько реплик готово.",
+      "platform": "linux",
+      "category": "kubernetes"
+    },
+    {
+      "command": "kubectl get svc",
+      "description": "Сервисы, их тип, ClusterIP и порты.",
+      "platform": "linux",
+      "category": "kubernetes"
+    },
+    {
+      "command": "kubectl get pv,pvc",
+      "description": "Тома и заявки на тома (PersistentVolume, PersistentVolumeClaim).",
+      "platform": "linux",
+      "category": "kubernetes"
+    },
+    {
+      "command": "kubectl get events --sort-by=.metadata.creationTimestamp",
+      "description": "События пространства имён по времени. Первое место, куда смотреть при сбое.",
+      "platform": "linux",
+      "category": "kubernetes"
+    },
+    {
+      "command": "kubectl get <ресурс> <имя> -o yaml",
+      "description": "Полное описание объекта в YAML.",
+      "platform": "linux",
+      "category": "kubernetes"
+    },
+    {
+      "command": "kubectl describe pod <под>",
+      "description": "Подробности пода: образ, пробы, причины перезапусков и события внизу.",
+      "platform": "linux",
+      "category": "kubernetes"
+    },
+    {
+      "command": "kubectl describe node <узел>",
+      "description": "Подробности узла: ёмкость, нагрузка, taints, события.",
+      "platform": "linux",
+      "category": "kubernetes"
+    },
+    {
+      "command": "kubectl logs <под>",
+      "description": "Журнал контейнера пода.",
+      "platform": "linux",
+      "category": "kubernetes"
+    },
+    {
+      "command": "kubectl logs -f <под>",
+      "description": "Следить за журналом пода в реальном времени.",
+      "platform": "linux",
+      "category": "kubernetes"
+    },
+    {
+      "command": "kubectl logs <под> -c <контейнер>",
+      "description": "Журнал конкретного контейнера, если их в поде несколько.",
+      "platform": "linux",
+      "category": "kubernetes"
+    },
+    {
+      "command": "kubectl logs <под> --previous",
+      "description": "Журнал предыдущего запуска контейнера. Нужен при CrashLoopBackOff.",
+      "platform": "linux",
+      "category": "kubernetes"
+    },
+    {
+      "command": "kubectl exec -it <под> -- sh",
+      "description": "Открыть оболочку в контейнере пода.",
+      "platform": "linux",
+      "category": "kubernetes"
+    },
+    {
+      "command": "kubectl cp <под>:/путь/файл ./файл",
+      "description": "Скопировать файл из пода на локальную машину.",
+      "platform": "linux",
+      "category": "kubernetes"
+    },
+    {
+      "command": "kubectl port-forward <под> 8080:80",
+      "description": "Пробросить локальный порт 8080 на порт 80 пода.",
+      "platform": "linux",
+      "category": "kubernetes"
+    },
+    {
+      "command": "kubectl run <имя> --image=busybox --rm -it --restart=Never -- sh",
+      "description": "Одноразовый под для отладки. Удаляется после выхода.",
+      "platform": "linux",
+      "category": "kubernetes"
+    },
+    {
+      "command": "kubectl apply -f <файл.yaml>",
+      "description": "Создать или обновить объекты из манифеста.",
+      "platform": "linux",
+      "category": "kubernetes"
+    },
+    {
+      "command": "kubectl apply -k <каталог>",
+      "description": "Применить сборку kustomize (каталог с kustomization.yaml).",
+      "platform": "linux",
+      "category": "kubernetes"
+    },
+    {
+      "command": "kubectl diff -f <файл.yaml>",
+      "description": "Показать, что изменится в кластере, не применяя манифест.",
+      "platform": "linux",
+      "category": "kubernetes"
+    },
+    {
+      "command": "kubectl create namespace <пространство>",
+      "description": "Создать пространство имён.",
+      "platform": "linux",
+      "category": "kubernetes"
+    },
+    {
+      "command": "kubectl create secret generic <имя> --from-literal=<ключ>=<значение>",
+      "description": "Создать секрет из пары ключ-значение.",
+      "platform": "linux",
+      "category": "kubernetes"
+    },
+    {
+      "command": "kubectl get secret <имя> -o jsonpath='{.data.<ключ>}' | base64 -d",
+      "description": "Прочитать значение из секрета. Данные в нём хранятся в base64.",
+      "platform": "linux",
+      "category": "kubernetes"
+    },
+    {
+      "command": "kubectl scale deployment <имя> --replicas=3",
+      "description": "Изменить число реплик деплоймента.",
+      "platform": "linux",
+      "category": "kubernetes"
+    },
+    {
+      "command": "kubectl set image deployment/<имя> <контейнер>=<образ>:<тег>",
+      "description": "Сменить образ контейнера. Запустится плавное обновление.",
+      "platform": "linux",
+      "category": "kubernetes"
+    },
+    {
+      "command": "kubectl rollout status deployment/<имя>",
+      "description": "Ждать окончания обновления и показать ход.",
+      "platform": "linux",
+      "category": "kubernetes"
+    },
+    {
+      "command": "kubectl rollout history deployment/<имя>",
+      "description": "Ревизии деплоймента.",
+      "platform": "linux",
+      "category": "kubernetes"
+    },
+    {
+      "command": "kubectl rollout undo deployment/<имя>",
+      "description": "Откатить деплоймент на предыдущую ревизию.",
+      "platform": "linux",
+      "category": "kubernetes"
+    },
+    {
+      "command": "kubectl rollout restart deployment/<имя>",
+      "description": "Перезапустить поды деплоймента по очереди, без простоя.",
+      "platform": "linux",
+      "category": "kubernetes"
+    },
+    {
+      "command": "kubectl edit deployment <имя>",
+      "description": "Открыть объект в редакторе и применить правку сразу.",
+      "platform": "linux",
+      "category": "kubernetes"
+    },
+    {
+      "command": "kubectl wait --for=condition=Ready pod/<под> --timeout=60s",
+      "description": "Ждать готовности пода не дольше минуты. Удобно в скриптах.",
+      "platform": "linux",
+      "category": "kubernetes"
+    },
+    {
+      "command": "kubectl top nodes",
+      "description": "Загрузка CPU и памяти по узлам (нужен metrics-server).",
+      "platform": "linux",
+      "category": "kubernetes"
+    },
+    {
+      "command": "kubectl top pods -A --sort-by=memory",
+      "description": "Поды всех пространств по потреблению памяти (нужен metrics-server).",
+      "platform": "linux",
+      "category": "kubernetes"
+    },
+    {
+      "command": "kubectl cordon <узел>",
+      "description": "Запретить размещать новые поды на узле. Текущие остаются.",
+      "platform": "linux",
+      "category": "kubernetes"
+    },
+    {
+      "command": "kubectl uncordon <узел>",
+      "description": "Снова разрешить размещать поды на узле.",
+      "platform": "linux",
+      "category": "kubernetes"
+    },
+    {
+      "command": "kubectl drain <узел> --ignore-daemonsets --delete-emptydir-data",
+      "description": "Освободить узел для обслуживания: поды переезжают на другие, данные emptyDir теряются.",
+      "platform": "linux",
+      "category": "kubernetes",
+      "danger": true
+    },
+    {
+      "command": "kubectl auth can-i <глагол> <ресурс>",
+      "description": "Проверить, разрешено ли вам действие. Например, create pods.",
+      "platform": "linux",
+      "category": "kubernetes"
+    },
+    {
+      "command": "kubectl explain <ресурс>.spec",
+      "description": "Встроенная справка по полям объекта.",
+      "platform": "linux",
+      "category": "kubernetes"
+    },
+    {
+      "command": "kubectl delete pod <под>",
+      "description": "Удалить под. Если им управляет деплоймент, он будет создан заново.",
+      "platform": "linux",
+      "category": "kubernetes",
+      "danger": true
+    },
+    {
+      "command": "kubectl delete pod <под> --grace-period=0 --force",
+      "description": "Удалить под немедленно, не дожидаясь остановки контейнеров. Только для зависших подов.",
+      "platform": "linux",
+      "category": "kubernetes",
+      "danger": true
+    },
+    {
+      "command": "kubectl delete -f <файл.yaml>",
+      "description": "Удалить все объекты, описанные в манифесте.",
+      "platform": "linux",
+      "category": "kubernetes",
+      "danger": true
+    },
+    {
+      "command": "kubectl delete namespace <пространство>",
+      "description": "Удалить пространство имён со всем содержимым. Вернуть нельзя.",
+      "platform": "linux",
+      "category": "kubernetes",
+      "danger": true
+    },
+    {
+      "command": "helm list -A",
+      "description": "Установленные релизы Helm во всех пространствах имён.",
+      "platform": "linux",
+      "category": "kubernetes"
+    },
+    {
+      "command": "helm repo add <имя> <url>",
+      "description": "Добавить репозиторий чартов.",
+      "platform": "linux",
+      "category": "kubernetes"
+    },
+    {
+      "command": "helm repo update",
+      "description": "Обновить список чартов из репозиториев.",
+      "platform": "linux",
+      "category": "kubernetes"
+    },
+    {
+      "command": "helm install <релиз> <чарт> -n <пространство> --create-namespace",
+      "description": "Установить чарт, создав пространство имён при необходимости.",
+      "platform": "linux",
+      "category": "kubernetes"
+    },
+    {
+      "command": "helm upgrade --install <релиз> <чарт> -f <values.yaml>",
+      "description": "Установить или обновить релиз со своими значениями.",
+      "platform": "linux",
+      "category": "kubernetes"
+    },
+    {
+      "command": "helm rollback <релиз> <ревизия>",
+      "description": "Откатить релиз на указанную ревизию.",
+      "platform": "linux",
+      "category": "kubernetes"
+    },
+    {
+      "command": "helm uninstall <релиз>",
+      "description": "Удалить релиз и созданные им объекты.",
+      "platform": "linux",
+      "category": "kubernetes",
+      "danger": true
+    },
+    {
+      "command": "crictl ps",
+      "description": "Контейнеры на узле напрямую через CRI, без kubectl.",
+      "platform": "linux",
+      "category": "kubernetes"
+    },
+    {
+      "command": "nginx -t",
+      "description": "Проверить синтаксис конфигурации. Выполняйте перед каждым reload.",
+      "platform": "linux",
+      "category": "nginx"
+    },
+    {
+      "command": "nginx -T",
+      "description": "Проверить конфигурацию и вывести её целиком вместе со всеми include.",
+      "platform": "linux",
+      "category": "nginx"
+    },
+    {
+      "command": "nginx -v",
+      "description": "Версия nginx.",
+      "platform": "linux",
+      "category": "nginx"
+    },
+    {
+      "command": "nginx -V",
+      "description": "Версия, параметры сборки и список модулей.",
+      "platform": "linux",
+      "category": "nginx"
+    },
+    {
+      "command": "nginx -s reload",
+      "description": "Перечитать конфигурацию без остановки. Старые соединения дорабатывают.",
+      "platform": "linux",
+      "category": "nginx"
+    },
+    {
+      "command": "nginx -s reopen",
+      "description": "Переоткрыть файлы журналов. Нужно после ротации.",
+      "platform": "linux",
+      "category": "nginx"
+    },
+    {
+      "command": "nginx -s quit",
+      "description": "Плавно остановить: сначала закончить текущие запросы.",
+      "platform": "linux",
+      "category": "nginx"
+    },
+    {
+      "command": "tail -f /var/log/nginx/access.log",
+      "description": "Следить за журналом доступа.",
+      "platform": "linux",
+      "category": "nginx"
+    },
+    {
+      "command": "tail -f /var/log/nginx/error.log",
+      "description": "Следить за журналом ошибок. Первым делом смотрите сюда при 502 и 403.",
+      "platform": "linux",
+      "category": "nginx"
+    },
+    {
+      "command": "awk '$9 >= 500' /var/log/nginx/access.log",
+      "description": "Запросы с ответом 5xx. Подходит формату combined: код ответа в девятом поле.",
+      "platform": "linux",
+      "category": "nginx"
+    },
+    {
+      "command": "awk '{print $9}' /var/log/nginx/access.log | sort | uniq -c | sort -rn",
+      "description": "Сколько ответов каждого кода в журнале доступа.",
+      "platform": "linux",
+      "category": "nginx"
+    },
+    {
+      "command": "awk '{print $1}' /var/log/nginx/access.log | sort | uniq -c | sort -rn | head",
+      "description": "Десять адресов с самым большим числом запросов.",
+      "platform": "linux",
+      "category": "nginx"
+    },
+    {
+      "command": "curl -I http://localhost",
+      "description": "Заголовки ответа от локального nginx.",
+      "platform": "linux",
+      "category": "nginx"
+    },
+    {
+      "command": "curl -H 'Host: example.com' http://127.0.0.1/",
+      "description": "Проверить виртуальный хост по имени, не трогая DNS.",
+      "platform": "linux",
+      "category": "nginx"
+    },
+    {
+      "command": "ln -s /etc/nginx/sites-available/<сайт> /etc/nginx/sites-enabled/<сайт>",
+      "description": "Включить сайт в схеме sites-available и sites-enabled (Debian, Ubuntu). Затем nginx -t и reload.",
+      "platform": "linux",
+      "category": "nginx"
+    },
+    {
+      "command": "nginx -T | grep server_name",
+      "description": "Какие server_name заданы во всей конфигурации.",
+      "platform": "linux",
+      "category": "nginx"
+    },
+    {
+      "command": "htpasswd -c /etc/nginx/.htpasswd <пользователь>",
+      "description": "Создать файл паролей для auth_basic. Ключ -c затирает существующий файл. Пакет apache2-utils или httpd-tools.",
+      "platform": "linux",
+      "category": "nginx"
+    },
+    {
+      "command": "certbot --nginx -d example.com",
+      "description": "Получить сертификат Let's Encrypt и сразу прописать его в nginx.",
+      "platform": "linux",
+      "category": "nginx"
+    },
+    {
+      "command": "certbot renew --dry-run",
+      "description": "Проверить, что автоматическое продление сертификатов сработает.",
+      "platform": "linux",
+      "category": "nginx"
+    },
+    {
+      "command": "server { listen 80; server_name example.com; root /var/www/example; index index.html; }",
+      "description": "Минимальный сервер для статического сайта.",
+      "platform": "linux",
+      "category": "nginx"
+    },
+    {
+      "command": "location / { try_files $uri $uri/ =404; }",
+      "description": "Отдавать файл или каталог, иначе отвечать 404.",
+      "platform": "linux",
+      "category": "nginx"
+    },
+    {
+      "command": "location / { proxy_pass http://127.0.0.1:3000; }",
+      "description": "Проксировать запросы на приложение, слушающее порт 3000.",
+      "platform": "linux",
+      "category": "nginx"
+    },
+    {
+      "command": "proxy_set_header Host $host; proxy_set_header X-Real-IP $remote_addr; proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;",
+      "description": "Заголовки для приложения за прокси: исходный хост и адрес клиента.",
+      "platform": "linux",
+      "category": "nginx"
+    },
+    {
+      "command": "return 301 https://$host$request_uri;",
+      "description": "Перенаправить HTTP на HTTPS. Ставится в server на порту 80.",
+      "platform": "linux",
+      "category": "nginx"
+    },
+    {
+      "command": "listen 443 ssl; ssl_certificate /etc/letsencrypt/live/example.com/fullchain.pem; ssl_certificate_key /etc/letsencrypt/live/example.com/privkey.pem;",
+      "description": "Включить HTTPS с сертификатом Let's Encrypt.",
+      "platform": "linux",
+      "category": "nginx"
+    },
+    {
+      "command": "upstream backend { server 10.0.0.11:8080; server 10.0.0.12:8080; }",
+      "description": "Группа бэкендов для балансировки. Затем proxy_pass http://backend.",
+      "platform": "linux",
+      "category": "nginx"
+    },
+    {
+      "command": "client_max_body_size 50m;",
+      "description": "Разрешить загрузки до 50 МБ. По умолчанию 1 МБ, больше даёт 413.",
+      "platform": "linux",
+      "category": "nginx"
+    },
+    {
+      "command": "auth_basic \"Restricted\"; auth_basic_user_file /etc/nginx/.htpasswd;",
+      "description": "Закрыть location паролем из файла htpasswd.",
+      "platform": "linux",
+      "category": "nginx"
+    },
+    {
+      "command": "limit_req_zone $binary_remote_addr zone=perip:10m rate=10r/s;",
+      "description": "Зона ограничения частоты запросов: 10 в секунду с одного адреса. Затем limit_req zone=perip; в location.",
+      "platform": "linux",
+      "category": "nginx"
+    },
+    {
+      "command": "gzip on; gzip_types text/plain text/css application/json application/javascript;",
+      "description": "Включить сжатие текстовых ответов.",
+      "platform": "linux",
+      "category": "nginx"
+    },
+    {
+      "command": "sestatus -v",
+      "description": "Статус SELinux плюс контексты ключевых файлов и процессов.",
+      "platform": "linux",
+      "category": "selinux"
+    },
+    {
+      "command": "cat /etc/selinux/config",
+      "description": "Постоянный режим SELinux (SELINUX=) и тип политики.",
+      "platform": "linux",
+      "category": "selinux"
+    },
+    {
+      "command": "sed -i 's/^SELINUX=.*/SELINUX=permissive/' /etc/selinux/config",
+      "description": "Постоянно перевести SELinux в Permissive после перезагрузки. Лучше для разбора отказов, чем disabled.",
+      "platform": "linux",
+      "category": "selinux",
+      "danger": true
+    },
+    {
+      "command": "ps -efZ | grep <процесс>",
+      "description": "Контекст SELinux конкретного процесса.",
+      "platform": "linux",
+      "category": "selinux"
+    },
+    {
+      "command": "matchpathcon <путь>",
+      "description": "Какой контекст политика ожидает для пути.",
+      "platform": "linux",
+      "category": "selinux"
+    },
+    {
+      "command": "chcon -t httpd_sys_content_t <файл>",
+      "description": "Временно сменить тип файла. Слетит при restorecon, постоянно задаётся через semanage fcontext.",
+      "platform": "linux",
+      "category": "selinux"
+    },
+    {
+      "command": "restorecon -Rvn <путь>",
+      "description": "Показать, какие контексты изменились бы, ничего не меняя.",
+      "platform": "linux",
+      "category": "selinux"
+    },
+    {
+      "command": "restorecon -Rv /var/www",
+      "description": "Вернуть контексты веб-каталогов к тем, что задаёт политика.",
+      "platform": "linux",
+      "category": "selinux"
+    },
+    {
+      "command": "semanage fcontext -a -t <тип> '<путь>(/.*)?'",
+      "description": "Задать тип для пути и всего, что внутри. Затем restorecon -Rv <путь>.",
+      "platform": "linux",
+      "category": "selinux"
+    },
+    {
+      "command": "semanage fcontext -l -C",
+      "description": "Только ваши локальные правила контекстов, без стандартных.",
+      "platform": "linux",
+      "category": "selinux"
+    },
+    {
+      "command": "semanage port -l | grep http",
+      "description": "Какие порты разрешены веб-службам.",
+      "platform": "linux",
+      "category": "selinux"
+    },
+    {
+      "command": "semanage permissive -a <тип_домена>",
+      "description": "Перевести один домен в permissive, остальная система остаётся в enforcing. Удобнее глобального setenforce 0.",
+      "platform": "linux",
+      "category": "selinux"
+    },
+    {
+      "command": "semanage permissive -l",
+      "description": "Список доменов в permissive.",
+      "platform": "linux",
+      "category": "selinux"
+    },
+    {
+      "command": "semanage permissive -d <тип_домена>",
+      "description": "Вернуть домен в enforcing.",
+      "platform": "linux",
+      "category": "selinux"
+    },
+    {
+      "command": "getsebool -a | grep httpd",
+      "description": "Все переключатели, связанные с веб-сервером.",
+      "platform": "linux",
+      "category": "selinux"
+    },
+    {
+      "command": "ausearch -m avc -ts today",
+      "description": "Отказы SELinux (AVC) за сегодня.",
+      "platform": "linux",
+      "category": "selinux"
+    },
+    {
+      "command": "ausearch -m avc -ts recent | audit2why",
+      "description": "Объяснить отказы: что запрещено и какой переключатель может помочь.",
+      "platform": "linux",
+      "category": "selinux"
+    },
+    {
+      "command": "ausearch -m avc -ts recent | audit2allow -M <модуль>",
+      "description": "Собрать модуль политики из недавних отказов. Сначала прочитайте, что он разрешит.",
+      "platform": "linux",
+      "category": "selinux"
+    },
+    {
+      "command": "semodule -l",
+      "description": "Установленные модули политики.",
+      "platform": "linux",
+      "category": "selinux"
+    },
+    {
+      "command": "semodule -i <модуль>.pp",
+      "description": "Установить модуль политики.",
+      "platform": "linux",
+      "category": "selinux"
+    },
+    {
+      "command": "semodule -DB",
+      "description": "Показать скрытые правила dontaudit: в журнале появятся отказы, которые обычно не пишутся. Обратно: semodule -B.",
+      "platform": "linux",
+      "category": "selinux"
+    },
+    {
+      "command": "sesearch -A -s <домен> -t <тип>",
+      "description": "Что политика разрешает домену по отношению к типу (пакет setools-console).",
+      "platform": "linux",
+      "category": "selinux"
+    },
+    {
+      "command": "sealert -l <id>",
+      "description": "Разобрать отказ по идентификатору из журнала setroubleshoot.",
+      "platform": "linux",
+      "category": "selinux"
+    },
+    {
+      "command": "touch /.autorelabel && reboot",
+      "description": "Запланировать полную переразметку и перезагрузиться. На больших дисках загрузка занимает долго.",
+      "platform": "linux",
+      "category": "selinux",
+      "danger": true
+    },
+    {
+      "command": "dnf install policycoreutils-python-utils setools-console setroubleshoot-server",
+      "description": "Поставить semanage, audit2allow, sesearch и sealert.",
+      "platform": "rhel",
+      "category": "selinux"
+    },
+    {
+      "command": "zypper install policycoreutils-python-utils setools-console",
+      "description": "Поставить semanage, audit2allow и sesearch. В openSUSE Leap 16 SELinux включён по умолчанию.",
+      "platform": "suse",
+      "category": "selinux"
+    },
+    {
+      "command": "ss -ltn 'sport = :443'",
+      "description": "Слушающие TCP-сокеты на порту 443.",
+      "platform": "linux",
+      "category": "network"
+    },
+    {
+      "command": "ss -tn state established '( dport = :443 )'",
+      "description": "Установленные соединения к порту 443.",
+      "platform": "linux",
+      "category": "network"
+    },
+    {
+      "command": "ss -tni",
+      "description": "TCP-соединения с внутренними метриками: RTT, окно, повторные передачи.",
+      "platform": "linux",
+      "category": "network"
+    },
+    {
+      "command": "ss -ulpn",
+      "description": "Слушающие UDP-сокеты с процессами.",
+      "platform": "linux",
+      "category": "network"
+    },
+    {
+      "command": "netstat -tulpn",
+      "description": "Слушающие порты и процессы в старом формате. Пакет net-tools, ss заменяет его.",
+      "platform": "linux",
+      "category": "network"
+    },
+    {
+      "command": "arp -a",
+      "description": "ARP-таблица соседей. Пакет net-tools, современный аналог ip neigh.",
+      "platform": "linux",
+      "category": "network"
+    },
+    {
+      "command": "ping -c 20 -i 0.2 <хост>",
+      "description": "Двадцать быстрых пингов с интервалом 0,2 с, чтобы увидеть потери. Интервал меньше 0,2 с требует root.",
+      "platform": "linux",
+      "category": "nettools"
+    },
+    {
+      "command": "fping -a -g 10.0.0.0/24",
+      "description": "Какие адреса подсети отвечают на ping. Пакет fping.",
+      "platform": "linux",
+      "category": "nettools"
+    },
+    {
+      "command": "mtr -T -P 443 <хост>",
+      "description": "mtr по TCP на порт 443, если ICMP фильтруют.",
+      "platform": "linux",
+      "category": "nettools"
+    },
+    {
+      "command": "nmap -p- <хост>",
+      "description": "Просканировать все 65535 портов. Долго, сканируйте только свои узлы.",
+      "platform": "linux",
+      "category": "nettools"
+    },
+    {
+      "command": "nmap -O <хост>",
+      "description": "Определить операционную систему по отпечатку. Нужен root.",
+      "platform": "linux",
+      "category": "nettools"
+    },
+    {
+      "command": "nmap --script ssl-cert -p 443 <хост>",
+      "description": "Показать сертификат, который отдаёт порт 443.",
+      "platform": "linux",
+      "category": "nettools"
+    },
+    {
+      "command": "nc -zv <хост> <порт>",
+      "description": "Проверить, открыт ли TCP-порт. Синтаксис зависит от версии netcat.",
+      "platform": "linux",
+      "category": "nettools"
+    },
+    {
+      "command": "nc -l 8080",
+      "description": "Слушать TCP-порт 8080 и печатать, что пришло. Ключи -p/-l различаются в версиях netcat.",
+      "platform": "linux",
+      "category": "nettools"
+    },
+    {
+      "command": "telnet <хост> <порт>",
+      "description": "Проверить TCP-соединение и вручную поговорить с текстовым протоколом (SMTP, HTTP). Пакет telnet.",
+      "platform": "linux",
+      "category": "nettools"
+    },
+    {
+      "command": "dig +noall +answer <имя>",
+      "description": "Только секция ответа, без служебного вывода.",
+      "platform": "linux",
+      "category": "nettools"
+    },
+    {
+      "command": "dig AAAA <имя>",
+      "description": "AAAA-записи, то есть адреса IPv6.",
+      "platform": "linux",
+      "category": "nettools"
+    },
+    {
+      "command": "dig +short -x <ip>",
+      "description": "Обратная запись PTR для адреса.",
+      "platform": "linux",
+      "category": "nettools"
+    },
+    {
+      "command": "getent ahosts <имя>",
+      "description": "Как имя разрешает система: с учётом /etc/hosts и nsswitch.",
+      "platform": "linux",
+      "category": "nettools"
+    },
+    {
+      "command": "curl -sS -o /dev/null -w '%{http_code}\\n' <url>",
+      "description": "Только код ответа HTTP.",
+      "platform": "linux",
+      "category": "nettools"
+    },
+    {
+      "command": "curl -o /dev/null -s -w 'dns %{time_namelookup} connect %{time_connect} tls %{time_appconnect} total %{time_total}\\n' <url>",
+      "description": "Тайминги запроса по этапам: DNS, соединение, TLS, всё вместе.",
+      "platform": "linux",
+      "category": "nettools"
+    },
+    {
+      "command": "curl --resolve example.com:443:<ip> https://example.com/",
+      "description": "Обратиться к конкретному IP, подменив DNS для этого запроса.",
+      "platform": "linux",
+      "category": "nettools"
+    },
+    {
+      "command": "curl -X POST -H 'Content-Type: application/json' -d '{\"ключ\":\"значение\"}' <url>",
+      "description": "POST-запрос с JSON.",
+      "platform": "linux",
+      "category": "nettools"
+    },
+    {
+      "command": "curl -s https://ifconfig.me",
+      "description": "Внешний IP-адрес, каким вас видят в интернете. Обращается к стороннему сервису.",
+      "platform": "linux",
+      "category": "nettools"
+    },
+    {
+      "command": "openssl s_client -connect <хост>:443 -servername <хост>",
+      "description": "Подключиться по TLS и показать цепочку сертификатов и параметры.",
+      "platform": "linux",
+      "category": "nettools"
+    },
+    {
+      "command": "openssl s_client -connect <хост>:443 -servername <хост> </dev/null 2>/dev/null | openssl x509 -noout -dates -subject -issuer",
+      "description": "Срок действия, владелец и издатель сертификата сайта.",
+      "platform": "linux",
+      "category": "nettools"
+    },
+    {
+      "command": "openssl x509 -in <файл.pem> -noout -text",
+      "description": "Прочитать сертификат из файла: SAN, срок, ключ.",
+      "platform": "linux",
+      "category": "nettools"
+    },
+    {
+      "command": "tcpdump -nn -i <интерфейс> udp port 53",
+      "description": "DNS-запросы и ответы по UDP.",
+      "platform": "linux",
+      "category": "nettools"
+    },
+    {
+      "command": "tcpdump -nn -i <интерфейс> icmp",
+      "description": "Только ICMP: ping и сообщения об ошибках.",
+      "platform": "linux",
+      "category": "nettools"
+    },
+    {
+      "command": "tcpdump -nn -i any not port 22",
+      "description": "Весь трафик, кроме собственной SSH-сессии.",
+      "platform": "linux",
+      "category": "nettools"
+    },
+    {
+      "command": "tcpdump -nn -i <интерфейс> 'tcp[tcpflags] & tcp-syn != 0'",
+      "description": "Только пакеты с флагом SYN: попытки новых соединений.",
+      "platform": "linux",
+      "category": "nettools"
+    },
+    {
+      "command": "iperf3 -c <хост> -u -b 100M",
+      "description": "Тест по UDP со скоростью 100 Мбит/с: показывает потери и джиттер.",
+      "platform": "linux",
+      "category": "nettools"
+    },
+    {
+      "command": "iftop -i <интерфейс>",
+      "description": "Кто сейчас грузит канал: пары адресов и скорость. Пакет iftop.",
+      "platform": "linux",
+      "category": "nettools"
+    },
+    {
+      "command": "Get-Printer",
+      "description": "Список принтеров и их состояние.",
+      "platform": "ps",
+      "category": "system"
+    },
+    {
+      "command": "Get-PrinterDriver",
+      "description": "Установленные драйверы принтеров.",
+      "platform": "ps",
+      "category": "system"
+    },
+    {
+      "command": "Add-PrinterPort -Name 'IP_10.0.0.50' -PrinterHostAddress 10.0.0.50",
+      "description": "Создать TCP/IP-порт для сетевого принтера.",
+      "platform": "ps",
+      "category": "system"
+    },
+    {
+      "command": "Add-Printer -Name 'Office' -DriverName '<драйвер>' -PortName 'IP_10.0.0.50'",
+      "description": "Добавить принтер с указанным драйвером и портом.",
+      "platform": "ps",
+      "category": "system"
+    },
+    {
+      "command": "Get-PrintJob -PrinterName '<принтер>'",
+      "description": "Очередь печати принтера.",
+      "platform": "ps",
+      "category": "system"
+    },
+    {
+      "command": "Stop-Service -Name Spooler; Remove-Item C:\\Windows\\System32\\spool\\PRINTERS\\* -Force; Start-Service -Name Spooler",
+      "description": "Принудительно очистить зависшую очередь печати. Нужны права администратора.",
+      "platform": "ps",
+      "category": "system",
+      "danger": true
+    },
+    {
+      "command": "Get-PnpDevice -Status Error",
+      "description": "Устройства с ошибками драйверов, как в Диспетчере устройств.",
+      "platform": "ps",
+      "category": "system"
+    },
+    {
+      "command": "Get-CimInstance Win32_DiskDrive | Select-Object Model,Size,InterfaceType",
+      "description": "Физические диски: модель, размер, интерфейс.",
+      "platform": "ps",
+      "category": "system"
+    },
+    {
+      "command": "Get-CimInstance Win32_NetworkAdapterConfiguration -Filter 'IPEnabled=true' | Select-Object Description,IPAddress,DefaultIPGateway,DNSServerSearchOrder",
+      "description": "Сетевые настройки включённых адаптеров.",
+      "platform": "ps",
+      "category": "system"
+    },
+    {
+      "command": "Get-Uptime",
+      "description": "Сколько работает система. Команда есть в PowerShell 7.",
+      "platform": "ps",
+      "category": "system"
+    },
+    {
+      "command": "Get-Counter '\\Processor(_Total)\\% Processor Time' -SampleInterval 2 -MaxSamples 5",
+      "description": "Загрузка процессора: пять замеров через две секунды.",
+      "platform": "ps",
+      "category": "system"
+    },
+    {
+      "command": "Get-VM",
+      "description": "Виртуальные машины Hyper-V на этом хосте.",
+      "platform": "ps",
+      "category": "system"
+    },
+    {
+      "command": "Start-VM -Name <ВМ>",
+      "description": "Запустить виртуальную машину Hyper-V.",
+      "platform": "ps",
+      "category": "system"
+    },
+    {
+      "command": "Stop-VM -Name <ВМ>",
+      "description": "Корректно выключить виртуальную машину через гостевую ОС.",
+      "platform": "ps",
+      "category": "system"
+    },
+    {
+      "command": "Checkpoint-VM -Name <ВМ> -SnapshotName 'до обновления'",
+      "description": "Создать контрольную точку виртуальной машины.",
+      "platform": "ps",
+      "category": "system"
+    },
+    {
+      "command": "Restart-Service -Name Spooler",
+      "description": "Перезапустить диспетчер печати, если принтеры зависли.",
+      "platform": "ps",
+      "category": "services"
+    },
+    {
+      "command": "Get-Service | Where-Object { $_.StartType -eq 'Automatic' -and $_.Status -ne 'Running' }",
+      "description": "Службы с автозапуском, которые сейчас не работают.",
+      "platform": "ps",
+      "category": "services"
+    },
+    {
+      "command": "Get-Service -Name <служба> -DependentServices",
+      "description": "Службы, которые зависят от указанной. Они остановятся вместе с ней.",
+      "platform": "ps",
+      "category": "services"
+    },
+    {
+      "command": "Get-Process | Where-Object WorkingSet -gt 500MB | Sort-Object WorkingSet -Descending",
+      "description": "Процессы, занявшие больше 500 МБ памяти.",
+      "platform": "ps",
+      "category": "process"
+    },
+    {
+      "command": "Get-NetTCPConnection -LocalPort 443 | ForEach-Object { Get-Process -Id $_.OwningProcess }",
+      "description": "Какой процесс слушает порт 443.",
+      "platform": "ps",
+      "category": "process"
+    },
+    {
+      "command": "Get-MpComputerStatus",
+      "description": "Состояние Microsoft Defender: включена ли защита, версии баз, последняя проверка.",
+      "platform": "ps",
+      "category": "logs"
+    },
+    {
+      "command": "Update-MpSignature",
+      "description": "Обновить базы Defender.",
+      "platform": "ps",
+      "category": "logs"
+    },
+    {
+      "command": "Start-MpScan -ScanType QuickScan",
+      "description": "Быстрая проверка Defender.",
+      "platform": "ps",
+      "category": "logs"
+    },
+    {
+      "command": "Get-MpThreatDetection",
+      "description": "Обнаруженные Defender угрозы.",
+      "platform": "ps",
+      "category": "logs"
+    },
+    {
+      "command": "Set-MpPreference -DisableRealtimeMonitoring $true",
+      "description": "Выключить постоянную защиту Defender. Включить обратно: $false.",
+      "platform": "ps",
+      "category": "logs",
+      "danger": true
+    },
+    {
+      "command": "Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4625} -MaxEvents 20",
+      "description": "Последние неудачные входы (событие 4625). Нужны права администратора.",
+      "platform": "ps",
+      "category": "logs"
+    },
+    {
+      "command": "Get-WinEvent -FilterHashtable @{LogName='System'; Id=1074} -MaxEvents 10",
+      "description": "Кто и почему перезагружал или выключал компьютер (событие 1074).",
+      "platform": "ps",
+      "category": "logs"
+    },
+    {
+      "command": "Clear-EventLog -LogName Application",
+      "description": "Очистить журнал приложений. Вернуть записи нельзя.",
+      "platform": "ps",
+      "category": "logs",
+      "danger": true
+    },
+    {
+      "command": "Get-ItemProperty HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\* | Select-Object DisplayName,DisplayVersion,Publisher",
+      "description": "Установленные программы из реестра. Быстрее Win32_Product и ничего не запускает.",
+      "platform": "ps",
+      "category": "packages"
+    },
+    {
+      "command": "winget list",
+      "description": "Установленные программы по данным winget.",
+      "platform": "ps",
+      "category": "packages"
+    },
+    {
+      "command": "winget install --id <Id> -e",
+      "description": "Установить программу по точному идентификатору.",
+      "platform": "ps",
+      "category": "packages"
+    },
+    {
+      "command": "winget upgrade",
+      "description": "Программы, для которых есть обновления.",
+      "platform": "ps",
+      "category": "packages"
+    },
+    {
+      "command": "winget upgrade --all",
+      "description": "Обновить все программы, которые умеет обновлять winget.",
+      "platform": "ps",
+      "category": "packages"
+    },
+    {
+      "command": "(Get-Acl <путь>).Access | Format-Table IdentityReference,FileSystemRights,AccessControlType",
+      "description": "Кому и какие права выданы на файл или папку.",
+      "platform": "ps",
+      "category": "perms"
+    },
+    {
+      "command": "Get-SmbShareAccess -Name <ресурс>",
+      "description": "Права доступа к общей папке.",
+      "platform": "ps",
+      "category": "perms"
+    },
+    {
+      "command": "Grant-SmbShareAccess -Name <ресурс> -AccountName '<ДОМЕН\\группа>' -AccessRight Change -Force",
+      "description": "Выдать группе право изменения на уровне общей папки.",
+      "platform": "ps",
+      "category": "perms"
+    },
+    {
+      "command": "Get-SmbOpenFile",
+      "description": "Файлы, открытые по сети. Видно, кто держит файл.",
+      "platform": "ps",
+      "category": "perms"
+    },
+    {
+      "command": "Close-SmbOpenFile -FileId <id> -Force",
+      "description": "Закрыть файл, зависший по сети. Несохранённые данные пользователя пропадут.",
+      "platform": "ps",
+      "category": "perms"
+    },
+    {
+      "command": "New-NetIPAddress -InterfaceAlias 'Ethernet' -IPAddress 192.168.1.50 -PrefixLength 24 -DefaultGateway 192.168.1.1",
+      "description": "Задать статический IP и шлюз. Если DHCP включён, сначала отключите его.",
+      "platform": "ps",
+      "category": "network"
+    },
+    {
+      "command": "Set-NetIPInterface -InterfaceAlias 'Ethernet' -Dhcp Enabled",
+      "description": "Вернуть адрес по DHCP.",
+      "platform": "ps",
+      "category": "network"
+    },
+    {
+      "command": "Get-NetNeighbor -AddressFamily IPv4",
+      "description": "ARP-таблица.",
+      "platform": "ps",
+      "category": "network"
+    },
+    {
+      "command": "Get-NetTCPConnection -State Established | Group-Object RemoteAddress | Sort-Object Count -Descending",
+      "description": "С какими адресами больше всего установленных соединений.",
+      "platform": "ps",
+      "category": "network"
+    },
+    {
+      "command": "Test-NetConnection <хост> -Port 3389 -InformationLevel Quiet",
+      "description": "Просто True или False: открыт ли порт.",
+      "platform": "ps",
+      "category": "network"
+    },
+    {
+      "command": "Test-Connection <хост> -Count 1 -Quiet",
+      "description": "Отвечает ли узел на ping: True или False. Удобно в циклах.",
+      "platform": "ps",
+      "category": "network"
+    },
+    {
+      "command": "Invoke-WebRequest <url> -UseBasicParsing | Select-Object StatusCode,Headers",
+      "description": "Код и заголовки HTTP-ответа.",
+      "platform": "ps",
+      "category": "network"
+    },
+    {
+      "command": "Invoke-RestMethod <url>",
+      "description": "Запрос к API с автоматическим разбором JSON.",
+      "platform": "ps",
+      "category": "network"
+    },
+    {
+      "command": "Enable-NetFirewallRule -DisplayGroup 'Remote Desktop'",
+      "description": "Включить правила брандмауэра для удалённого рабочего стола. На русской Windows группа называется «Удалённый рабочий стол».",
+      "platform": "ps",
+      "category": "firewall"
+    },
+    {
+      "command": "Enable-NetFirewallRule -DisplayGroup 'File and Printer Sharing'",
+      "description": "Включить правила общего доступа к файлам и принтерам. На русской Windows название группы по-русски.",
+      "platform": "ps",
+      "category": "firewall"
+    },
+    {
+      "command": "Set-NetFirewallProfile -Profile Public -Enabled False",
+      "description": "Выключить брандмауэр для общедоступных сетей. Компьютер станет открытым.",
+      "platform": "ps",
+      "category": "firewall",
+      "danger": true
+    },
+    {
+      "command": "Get-ChildItem -Recurse -File | Sort-Object Length -Descending | Select-Object -First 10 FullName,Length",
+      "description": "Десять самых больших файлов в каталоге.",
+      "platform": "ps",
+      "category": "files"
+    },
+    {
+      "command": "Get-ChildItem <путь> -File | Where-Object LastWriteTime -lt (Get-Date).AddDays(-30)",
+      "description": "Файлы, не менявшиеся больше 30 дней.",
+      "platform": "ps",
+      "category": "files"
+    },
+    {
+      "command": "Get-PSDrive -PSProvider FileSystem",
+      "description": "Диски с занятым и свободным местом.",
+      "platform": "ps",
+      "category": "files"
+    },
+    {
+      "command": "New-Item -ItemType SymbolicLink -Path <ссылка> -Target <цель>",
+      "description": "Создать символическую ссылку. Нужны права администратора или режим разработчика.",
+      "platform": "ps",
+      "category": "files"
+    },
+    {
+      "command": "Remove-Item <путь> -Recurse -WhatIf",
+      "description": "Показать, что было бы удалено, ничего не удаляя.",
+      "platform": "ps",
+      "category": "files"
+    },
+    {
+      "command": "Get-LocalUser | Select-Object Name,Enabled,LastLogon",
+      "description": "Локальные учётные записи, включены ли они и когда входили.",
+      "platform": "ps",
+      "category": "users"
+    },
+    {
+      "command": "Get-LocalGroupMember -Group 'Remote Desktop Users'",
+      "description": "Кто может подключаться по удалённому рабочему столу. Группа называется по-русски на русской Windows.",
+      "platform": "ps",
+      "category": "users"
+    },
+    {
+      "command": "Get-Disk | Where-Object PartitionStyle -eq 'RAW'",
+      "description": "Диски без разметки: новые или стёртые.",
+      "platform": "ps",
+      "category": "disks"
+    },
+    {
+      "command": "Resize-Partition -DriveLetter C -Size (Get-PartitionSupportedSize -DriveLetter C).SizeMax",
+      "description": "Расширить раздел на всё свободное место после него.",
+      "platform": "ps",
+      "category": "disks"
+    },
+    {
+      "command": "Mount-DiskImage -ImagePath <файл.iso>",
+      "description": "Подключить ISO или VHD как диск.",
+      "platform": "ps",
+      "category": "disks"
+    },
+    {
+      "command": "Remove-Partition -DriveLetter E",
+      "description": "Удалить раздел вместе с данными.",
+      "platform": "ps",
+      "category": "disks",
+      "danger": true
+    },
+    {
+      "command": "Clear-Disk -Number 1 -RemoveData -Confirm:$false",
+      "description": "Стереть таблицу разделов и все данные на диске. Проверьте номер диска через Get-Disk.",
+      "platform": "ps",
+      "category": "disks",
+      "danger": true
+    },
+    {
+      "command": "Get-ItemProperty HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+      "description": "Программы, которые запускаются при входе для всех пользователей.",
+      "platform": "ps",
+      "category": "registry"
+    },
+    {
+      "command": "New-Item -Path HKCU:\\Software\\Test",
+      "description": "Создать раздел реестра.",
+      "platform": "ps",
+      "category": "registry"
+    },
+    {
+      "command": "Remove-Item HKCU:\\Software\\Test -Recurse",
+      "description": "Удалить раздел реестра со всем содержимым. Сделайте экспорт перед удалением.",
+      "platform": "ps",
+      "category": "registry",
+      "danger": true
+    },
+    {
+      "command": "Get-Command <имя>",
+      "description": "Что за команда: командлет, функция, алиас или программа и откуда она.",
+      "platform": "ps",
+      "category": "tasks"
+    },
+    {
+      "command": "Get-Process | Get-Member",
+      "description": "Свойства и методы объектов, которые отдаёт команда.",
+      "platform": "ps",
+      "category": "tasks"
+    },
+    {
+      "command": "Start-Transcript -Path C:\\temp\\session.log",
+      "description": "Писать всё, что происходит в консоли, в файл.",
+      "platform": "ps",
+      "category": "tasks"
+    },
+    {
+      "command": "Measure-Command { <команда> }",
+      "description": "Сколько времени выполняется команда.",
+      "platform": "ps",
+      "category": "tasks"
+    },
+    {
+      "command": "$env:PATH -split ';'",
+      "description": "Каталоги из PATH по одному в строке.",
+      "platform": "ps",
+      "category": "tasks"
+    },
+    {
+      "command": "[Environment]::SetEnvironmentVariable('MYVAR','value','User')",
+      "description": "Постоянно задать переменную окружения для пользователя. Для всей системы вместо 'User' укажите 'Machine'.",
+      "platform": "ps",
+      "category": "tasks"
+    },
+    {
+      "command": "Start-Job -ScriptBlock { <команда> }",
+      "description": "Запустить команду в фоне.",
+      "platform": "ps",
+      "category": "tasks"
+    },
+    {
+      "command": "Get-Help <команда> -Full",
+      "description": "Полная справка по команде: параметры, примеры, заметки.",
+      "platform": "ps",
+      "category": "tasks"
     }
   ]
 }

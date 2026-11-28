@@ -6,6 +6,8 @@ from pathlib import Path
 
 from entries_linux import register as register_linux
 from entries_windows import register as register_windows
+from entries_v15 import DANGEROUS_V15
+from entries_v15 import register as register_v15
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "shared" / "src" / "commonMain" / "composeResources" / "files" / "commands.json"
@@ -38,6 +40,9 @@ CATEGORIES = {
     "tasks",
     "registry",
     "ad",
+    "kubernetes",
+    "nginx",
+    "selinux",
 }
 
 CATEGORY_BY_PREFIX = [
@@ -65,7 +70,7 @@ DANGEROUS = {
     ("linux", "git clean -fd"),
     ("linux", "iptables -F"),
     ("debian", "ufw reset"),
-    ("rhel", "setenforce 0"),
+    ("linux", "setenforce 0"),
     ("cmd", "clean"),
     ("cmd", "format fs=ntfs quick"),
     ("cmd", "rmdir /s /q <каталог>"),
@@ -77,6 +82,8 @@ DANGEROUS = {
     ("ps", "Remove-LocalUser -Name <пользователь>"),
     ("ps", "Remove-ADUser -Identity <пользователь>"),
 }
+
+DANGEROUS |= DANGEROUS_V15
 
 entries = []
 
@@ -108,6 +115,7 @@ def many(platform, category, pairs):
 def build():
     register_linux(add, many)
     register_windows(add, many)
+    register_v15(add, many)
 
     linux_commands = {item["command"] for item in entries if item["platform"] == "linux"}
     result = []
