@@ -934,6 +934,9 @@ def register(add, many):
         ("tail -f /var/log/messages", "Общий журнал rsyslog, если он настроен писать messages."),
         ("tail -f /var/log/secure", "Входы и sudo. На RHEL это /var/log/secure, не auth.log."),
         ("journalctl -u sshd", "Журнал sshd."),
+    ])
+
+    many("linux", "selinux", [
         ("getenforce", "Режим SELinux: Enforcing, Permissive или Disabled."),
         ("setenforce 0", "Перевести SELinux в Permissive до перезагрузки. Правила не применяются, нарушения пишутся."),
         ("setenforce 1", "Вернуть SELinux в Enforcing, если он не выключен в конфиге полностью."),
@@ -950,7 +953,6 @@ def register(add, many):
         ("getsebool -a", "Все логические переключатели SELinux и их значения."),
         ("setsebool httpd_can_network_connect on", "Разрешить httpd выходить в сеть до перезагрузки."),
         ("setsebool -P httpd_can_network_connect on", "То же постоянно, с записью в политику."),
-        ("ausearch -m avc -ts recent", "Недавние отказы AVC."),
         ("audit2allow -w -a", "Объяснить, почему SELinux отказал, по текущему журналу аудита."),
         ("audit2allow -a -M <модуль>", "Собрать локальный модуль политики по отказам из журнала. Ставить модуль стоит только поняв, что он разрешает."),
         ("sealert -a /var/log/audit/audit.log", "Разобрать отказы SELinux человеческим языком. Пакет setroubleshoot-server."),
@@ -958,7 +960,7 @@ def register(add, many):
     ])
 
     many("suse", "logs", [
-        ("aa-status", "Состояние AppArmor. На openSUSE по умолчанию используется AppArmor, не SELinux."),
+        ("aa-status", "Состояние AppArmor. До Leap 15 это защита по умолчанию. В Leap 16 по умолчанию SELinux, AppArmor нужно ставить отдельно."),
         ("aa-enforce <профиль>", "Включить профиль AppArmor в режиме enforce."),
         ("aa-complain <профиль>", "Перевести профиль в режим complain."),
         ("journalctl -p err -b", "Ошибки текущей загрузки."),

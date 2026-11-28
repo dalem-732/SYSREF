@@ -37,11 +37,11 @@
     <string name="platform_rhel_title">RHEL/Fedora</string>
     <string name="platform_rhel_blurb">dnf, firewalld, SELinux</string>
     <string name="platform_suse_title">openSUSE</string>
-    <string name="platform_suse_blurb">zypper, wicked, AppArmor</string>
+    <string name="platform_suse_blurb">zypper, NetworkManager, SELinux</string>
     <string name="platform_arch_title">Arch</string>
     <string name="platform_arch_blurb">pacman, systemd</string>
     <string name="platform_linux_title">Common Linux</string>
-    <string name="platform_linux_blurb">files, systemd, network, LVM, git, docker</string>
+    <string name="platform_linux_blurb">files, systemd, network, LVM, git, docker, Kubernetes, nginx, SELinux</string>
     <string name="platform_cmd_title">Windows cmd</string>
     <string name="platform_cmd_blurb">cmd, netsh, wmic, bcdedit</string>
     <string name="platform_ps_title">PowerShell</string>
@@ -71,6 +71,9 @@
     <string name="category_tasks">Tasks</string>
     <string name="category_registry">Registry</string>
     <string name="category_ad">AD, DNS and DHCP</string>
+    <string name="category_kubernetes">Kubernetes</string>
+    <string name="category_nginx">nginx</string>
+    <string name="category_selinux">SELinux</string>
     <plurals name="db_count">
         <item quantity="one">database: %1$d command</item>
         <item quantity="other">database: %1$d commands</item>

@@ -1,0 +1,1 @@
+New sections: Kubernetes (kubectl, helm), nginx and SELinux. Expanded Git, network diagnostics (ss, tcpdump, dig, mtr, nmap, curl) and PowerShell. 2002 commands in total, dangerous ones are flagged.

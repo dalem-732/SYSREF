@@ -13,14 +13,17 @@ import com.sysref.commands.resources.category_docker
 import com.sysref.commands.resources.category_files
 import com.sysref.commands.resources.category_firewall
 import com.sysref.commands.resources.category_git
+import com.sysref.commands.resources.category_kubernetes
 import com.sysref.commands.resources.category_logs
 import com.sysref.commands.resources.category_lvm
 import com.sysref.commands.resources.category_nettools
 import com.sysref.commands.resources.category_network
+import com.sysref.commands.resources.category_nginx
 import com.sysref.commands.resources.category_packages
 import com.sysref.commands.resources.category_perms
 import com.sysref.commands.resources.category_process
 import com.sysref.commands.resources.category_registry
+import com.sysref.commands.resources.category_selinux
 import com.sysref.commands.resources.category_remote
 import com.sysref.commands.resources.category_services
 import com.sysref.commands.resources.category_shell
@@ -95,6 +98,9 @@ internal val Category.titleRes: StringResource
         Category.TASKS -> Res.string.category_tasks
         Category.REGISTRY -> Res.string.category_registry
         Category.AD -> Res.string.category_ad
+        Category.KUBERNETES -> Res.string.category_kubernetes
+        Category.NGINX -> Res.string.category_nginx
+        Category.SELINUX -> Res.string.category_selinux
     }
 
 internal val SearchFilter.labelRes: StringResource?

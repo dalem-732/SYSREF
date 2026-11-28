@@ -1,0 +1,1 @@
+Новые разделы: Kubernetes (kubectl, helm), nginx и SELinux. Расширены Git, диагностика сети (ss, tcpdump, dig, mtr, nmap, curl) и PowerShell. Всего 2002 команды, опасные помечены.

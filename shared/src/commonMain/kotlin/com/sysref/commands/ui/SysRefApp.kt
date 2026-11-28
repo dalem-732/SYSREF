@@ -32,6 +32,7 @@ import com.sysref.commands.CommandEntry
 import com.sysref.commands.FavoritesStorage
 import com.sysref.commands.SearchFilter
 import com.sysref.commands.loadCommands
+import com.sysref.commands.migrateFavorites
 import com.sysref.commands.resources.Res
 import com.sysref.commands.resources.copied
 import com.sysref.commands.resources.copied_danger
@@ -112,7 +113,12 @@ fun SysRefApp(
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val clipboard = LocalClipboard.current
-    var favorites by remember { mutableStateOf(favoritesStorage.load()) }
+    var favorites by remember {
+        val loaded = favoritesStorage.load()
+        val migrated = migrateFavorites(loaded)
+        if (migrated != loaded) favoritesStorage.save(migrated)
+        mutableStateOf(migrated)
+    }
     var focusSearchTick by remember { mutableIntStateOf(0) }
 
     fun goBack() {
