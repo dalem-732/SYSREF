@@ -26,6 +26,9 @@ val Amber = Color(0xFFFFB000)
 val Line = Color(0xFF16331C)
 val Danger = Color(0xFFFF5C5C)
 
+/** `<name>` parameters in commands. */
+val Param = Color(0xFF6FD3FF)
+
 val Mono: FontFamily
     @Composable get() {
         val regular = Font(Res.font.jetbrains_mono_regular, FontWeight.Normal)

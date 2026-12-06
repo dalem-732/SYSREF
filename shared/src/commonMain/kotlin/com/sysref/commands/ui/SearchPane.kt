@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -39,9 +40,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sysref.commands.CommandEntry
+import com.sysref.commands.CommandExample
 import com.sysref.commands.SearchFilter
 import com.sysref.commands.filterCommands
 import com.sysref.commands.resources.Res
@@ -51,6 +54,10 @@ import com.sysref.commands.resources.favorites_count
 import com.sysref.commands.resources.favorites_empty
 import com.sysref.commands.resources.favorites_no_matches
 import com.sysref.commands.resources.favorites_none_for_platform
+import com.sysref.commands.resources.history_clear
+import com.sysref.commands.resources.history_footer
+import com.sysref.commands.resources.history_remove
+import com.sysref.commands.resources.history_title
 import com.sysref.commands.resources.matches_count
 import com.sysref.commands.resources.no_matches
 import com.sysref.commands.resources.query_placeholder
@@ -71,6 +78,11 @@ internal fun SearchPane(
     onToggleFavorite: (CommandEntry) -> Unit,
     onCopy: (CommandEntry) -> Unit,
     focusSearchTick: Int = 0,
+    onCopyExample: (CommandEntry, CommandExample) -> Unit = { _, _ -> },
+    history: List<String> = emptyList(),
+    onSubmit: () -> Unit = {},
+    onRemoveHistory: (String) -> Unit = {},
+    onClearHistory: () -> Unit = {},
 ) {
     val focus = remember { FocusRequester() }
     val trimmed = query.trim()
@@ -84,7 +96,7 @@ internal fun SearchPane(
         if (focusSearchTick > 0) runCatching { focus.requestFocus() }
     }
     Column(Modifier.fillMaxSize()) {
-        PromptField(query = query, onQuery = onQuery, focusRequester = focus)
+        PromptField(query = query, onQuery = onQuery, focusRequester = focus, onSubmit = onSubmit)
         FilterRow(
             selected = filter,
             onSelect = onFilter,
@@ -96,6 +108,8 @@ internal fun SearchPane(
         when {
             favoritesOnly && favorites.isEmpty() ->
                 CenterNote(stringResource(Res.string.favorites_empty))
+            !favoritesOnly && blank && history.isNotEmpty() ->
+                HistoryList(history = history, onPick = onQuery, onRemove = onRemoveHistory, onClear = onClearHistory)
             !favoritesOnly && blank ->
                 CenterNote(stringResource(Res.string.search_intro))
             results.isEmpty() && favoritesOnly && blank ->
@@ -120,6 +134,7 @@ internal fun SearchPane(
                         onCopy = onCopy,
                         favorite = entry.id in favorites,
                         onToggleFavorite = { onToggleFavorite(entry) },
+                        onCopyExample = onCopyExample,
                     )
                     Rule()
                 }
@@ -133,6 +148,7 @@ private fun PromptField(
     query: String,
     onQuery: (String) -> Unit,
     focusRequester: FocusRequester,
+    onSubmit: () -> Unit,
 ) {
     val state = rememberTextFieldState(query)
     val currentOnQuery by rememberUpdatedState(onQuery)
@@ -177,6 +193,10 @@ private fun PromptField(
             imeAction = ImeAction.Search,
             autoCorrectEnabled = false,
         ),
+        onKeyboardAction = { performDefault ->
+            onSubmit()
+            performDefault()
+        },
         decorator = { inner ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("> ", color = Amber, fontFamily = Mono, fontWeight = FontWeight.Bold, fontSize = 16.sp)
@@ -189,6 +209,58 @@ private fun PromptField(
             }
         },
     )
+}
+
+/** Recent queries under an empty search field: tap to search again, × to forget one. */
+@Composable
+private fun HistoryList(
+    history: List<String>,
+    onPick: (String) -> Unit,
+    onRemove: (String) -> Unit,
+    onClear: () -> Unit,
+) {
+    LazyColumn(Modifier.fillMaxSize()) {
+        item { Hint(stringResource(Res.string.history_title)) }
+        items(history, key = { it }) { query ->
+            val removeDescription = stringResource(Res.string.history_remove, query)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = "↺ $query",
+                    color = Phosphor,
+                    fontFamily = Mono,
+                    fontSize = 15.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .weight(1f)
+                        .clickable { onPick(query) }
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                )
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clickable { onRemove(query) }
+                        .semantics { contentDescription = removeDescription },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text("×", color = PhosphorDim, fontFamily = Mono, fontSize = 18.sp)
+                }
+            }
+        }
+        item {
+            Text(
+                text = stringResource(Res.string.history_clear),
+                color = Amber,
+                fontFamily = Mono,
+                fontSize = 13.sp,
+                modifier = Modifier
+                    .padding(horizontal = 14.dp, vertical = 10.dp)
+                    .clickable(onClick = onClear)
+                    .padding(vertical = 6.dp),
+            )
+            Hint(stringResource(Res.string.history_footer))
+        }
+    }
 }
 
 @Composable

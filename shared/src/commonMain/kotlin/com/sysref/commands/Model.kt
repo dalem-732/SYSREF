@@ -1,5 +1,12 @@
 package com.sysref.commands
 
+/** A worked example shown under a command: a concrete command line and what it does. */
+data class CommandExample(
+    val command: String,
+    val description: String,
+    val danger: Boolean = false,
+)
+
 data class CommandEntry(
     val command: String,
     val description: String,
@@ -7,6 +14,7 @@ data class CommandEntry(
     val category: String,
     val index: Int,
     val danger: Boolean = false,
+    val examples: List<CommandExample> = emptyList(),
 ) {
     val id: String = "$platform/$category/$command"
 

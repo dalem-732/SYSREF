@@ -14,6 +14,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = false
         val favoritesStorage = SharedPrefsFavoritesStorage(this)
+        val historyStorage = SharedPrefsHistoryStorage(this)
         val screen = intent.safeString("screen")
         val platform = intent.safeString("platform")
         val category = intent.safeString("category")
@@ -23,6 +24,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             SysRefRoot(
                 favoritesStorage = favoritesStorage,
+                historyStorage = historyStorage,
                 initialMode = screen.orEmpty(),
                 initialPlatform = platform,
                 initialCategory = category,

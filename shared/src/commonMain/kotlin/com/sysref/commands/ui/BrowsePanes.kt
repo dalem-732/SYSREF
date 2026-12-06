@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sysref.commands.Category
 import com.sysref.commands.CommandEntry
+import com.sysref.commands.CommandExample
 import com.sysref.commands.browsePlatforms
 import com.sysref.commands.categoryById
 import com.sysref.commands.inBrowse
@@ -146,6 +147,7 @@ internal fun CommandPane(
     favorites: Set<String>,
     onToggleFavorite: (CommandEntry) -> Unit,
     onCopy: (CommandEntry) -> Unit,
+    onCopyExample: (CommandEntry, CommandExample) -> Unit,
 ) {
     val platform = platformById(platformId)
     val category = categoryById(categoryId)
@@ -165,6 +167,7 @@ internal fun CommandPane(
                 onCopy = onCopy,
                 favorite = entry.id in favorites,
                 onToggleFavorite = { onToggleFavorite(entry) },
+                onCopyExample = onCopyExample,
             )
             Rule()
         }
