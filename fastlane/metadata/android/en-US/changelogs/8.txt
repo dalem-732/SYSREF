@@ -1,0 +1,1 @@
+Linux deb/rpm: updating no longer removes the app menu shortcut; upgrading from 1.6.0 restores it automatically.
