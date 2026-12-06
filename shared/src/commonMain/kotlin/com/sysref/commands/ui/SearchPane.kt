@@ -17,10 +17,16 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -128,9 +134,34 @@ private fun PromptField(
     onQuery: (String) -> Unit,
     focusRequester: FocusRequester,
 ) {
+    val state = rememberTextFieldState(query)
+    val currentOnQuery by rememberUpdatedState(onQuery)
+    val currentQuery by rememberUpdatedState(query)
+    // Values we reported through onQuery that the hoisted `query` has not caught up with yet.
+    // They are not external changes, so the field must not be reset to them.
+    val pending = remember { ArrayDeque<String>() }
+
+    LaunchedEffect(state) {
+        snapshotFlow { state.text.toString() }.collect { text ->
+            if (pending.lastOrNull() != text && !(pending.isEmpty() && text == currentQuery)) {
+                pending.addLast(text)
+                currentOnQuery(text)
+            }
+        }
+    }
+    LaunchedEffect(query) {
+        val index = pending.indexOf(query)
+        if (index >= 0) {
+            repeat(index + 1) { pending.removeFirst() }
+        } else {
+            // Changed from outside (e.g. Back clears the query): push it into the field.
+            pending.clear()
+            if (state.text.toString() != query) state.setTextAndPlaceCursorAtEnd(query)
+        }
+    }
+
     BasicTextField(
-        value = query,
-        onValueChange = onQuery,
+        state = state,
         modifier = Modifier
             .fillMaxWidth()
             .focusRequester(focusRequester)
@@ -141,16 +172,16 @@ private fun PromptField(
             fontSize = 16.sp,
         ),
         cursorBrush = SolidColor(Amber),
-        singleLine = true,
+        lineLimits = TextFieldLineLimits.SingleLine,
         keyboardOptions = KeyboardOptions(
             imeAction = ImeAction.Search,
             autoCorrectEnabled = false,
         ),
-        decorationBox = { inner ->
+        decorator = { inner ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("> ", color = Amber, fontFamily = Mono, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                 Box(Modifier.weight(1f)) {
-                    if (query.isEmpty()) {
+                    if (state.text.isEmpty()) {
                         Text(stringResource(Res.string.query_placeholder), color = PhosphorDim, fontFamily = Mono, fontSize = 16.sp)
                     }
                     inner()
