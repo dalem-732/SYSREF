@@ -134,7 +134,7 @@ fun SysRefApp(
     var params by remember { mutableStateOf(historyStorage.loadParams()) }
     var pendingCopy by remember { mutableStateOf<CopyRequest?>(null) }
 
-    /** Remembers the current query once it proved useful: Enter/search key, or a copy or star from the results. */
+    /** Remembers the current query once it proved useful: Enter/search key, or an actual copy or a star from the results. */
     fun recordQuery() {
         if (screen != Screen.SEARCH) return
         val updated = addToHistory(history, query)
@@ -184,20 +184,20 @@ fun SysRefApp(
     }
 
     fun copyText(text: String, danger: Boolean) {
+        recordQuery()
         scope.launch { clipboard.setClipEntry(plainTextClipEntry(text)) }
         notify(if (danger) Res.string.copied_danger else Res.string.copied, text)
     }
 
     /** Commands with `<name>` parameters open the fill-in dialog first; the rest go straight to the clipboard. */
     fun requestCopy(text: String, danger: Boolean) {
-        recordQuery()
         if (hasPlaceholders(text)) pendingCopy = CopyRequest(text, danger) else copyText(text, danger)
     }
 
     fun copy(entry: CommandEntry) = requestCopy(entry.command, entry.danger)
 
     fun copyExample(entry: CommandEntry, example: CommandExample) =
-        requestCopy(example.command, entry.danger || example.danger)
+        requestCopy(example.command, example.danger)
 
     fun toggleStar(entry: CommandEntry) {
         recordQuery()

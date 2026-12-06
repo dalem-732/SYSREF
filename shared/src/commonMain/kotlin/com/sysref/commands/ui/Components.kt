@@ -178,7 +178,7 @@ private fun Examples(
     )
     if (expanded) {
         entry.examples.forEach { example ->
-            ExampleRow(example, query, danger = entry.danger || example.danger) { onCopyExample(entry, example) }
+            ExampleRow(example, query, danger = example.danger) { onCopyExample(entry, example) }
         }
         Spacer(Modifier.height(6.dp))
     }
