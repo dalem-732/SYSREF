@@ -17,6 +17,14 @@ private data class CommandJson(
     val platform: String,
     val category: String,
     val danger: Boolean = false,
+    val examples: List<ExampleJson> = emptyList(),
+)
+
+@Serializable
+private data class ExampleJson(
+    val command: String,
+    val description: String,
+    val danger: Boolean = false,
 )
 
 private val json = Json { ignoreUnknownKeys = true }
@@ -30,6 +38,7 @@ fun parseCommands(text: String): List<CommandEntry> =
             category = item.category,
             index = index,
             danger = item.danger,
+            examples = item.examples.map { CommandExample(it.command, it.description, it.danger) },
         )
     }
 

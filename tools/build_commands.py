@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import json
+import re
 import sys
 from collections import Counter
 from pathlib import Path
@@ -8,6 +9,8 @@ from entries_linux import register as register_linux
 from entries_windows import register as register_windows
 from entries_v15 import DANGEROUS_V15
 from entries_v15 import register as register_v15
+from examples import DANGER as EXAMPLE_DANGER
+from examples import EXAMPLES
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "shared" / "src" / "commonMain" / "composeResources" / "files" / "commands.json"
@@ -85,6 +88,13 @@ DANGEROUS = {
 
 DANGEROUS |= DANGEROUS_V15
 
+# Placeholders the user fills in before copying: <name>. The app (Placeholders.kt) uses the same rule:
+# a letter first, then letters, digits, "_", ".", "-", "\\" or spaces, not ending with a space.
+PLACEHOLDER = re.compile(r"<([^\W\d_](?:[\w.\\ -]*[\w.\\-])?)>")
+# "<" right before a letter that does not start a placeholder: probably a typo like "<файл" or "<a b >".
+STRAY_OPEN = re.compile(r"(?<!<)<(?=[^\W\d_])")
+MAX_EXAMPLES = 5
+
 entries = []
 
 
@@ -143,7 +153,58 @@ def build():
 
     if len(result) < 400:
         raise SystemExit(f"too few commands: {len(result)}")
+
+    for item in result:
+        check_placeholders(item["command"], item["command"])
+    attach_examples(result)
     return result
+
+
+def check_placeholders(text, where):
+    starts = {m.start() for m in PLACEHOLDER.finditer(text)}
+    for m in STRAY_OPEN.finditer(text):
+        if m.start() not in starts:
+            raise SystemExit(f"malformed placeholder at {m.start()} in: {where}")
+
+
+def attach_examples(result):
+    by_key = {}
+    for item in result:
+        by_key.setdefault((item["platform"], item["command"]), item)
+    for key, examples in EXAMPLES.items():
+        item = by_key.get(key)
+        if item is None:
+            raise SystemExit(f"examples for unknown command {key}")
+        if not examples or len(examples) > MAX_EXAMPLES:
+            raise SystemExit(f"need 1..{MAX_EXAMPLES} examples for {key}")
+        out = []
+        seen = set()
+        for example in examples:
+            if len(example) == 3 and example[2] == EXAMPLE_DANGER:
+                command, description, danger = example[0], example[1], True
+            elif len(example) == 2:
+                command, description, danger = example[0], example[1], False
+            else:
+                raise SystemExit(f"bad example {example!r} for {key}")
+            command = command.strip()
+            description = description.strip()
+            if not command or not description:
+                raise SystemExit(f"empty example for {key}")
+            if command == item["command"]:
+                raise SystemExit(f"example repeats the command itself: {key}")
+            if command in seen:
+                raise SystemExit(f"duplicate example {command!r} for {key}")
+            if description[-1] not in ".!?)":
+                raise SystemExit(f"example description must end with a period: {description!r}")
+            if "\n" in command or "\n" in description:
+                raise SystemExit(f"line break in example for {key}")
+            check_placeholders(command, f"example of {key}: {command}")
+            seen.add(command)
+            entry = {"command": command, "description": description}
+            if danger:
+                entry["danger"] = True
+            out.append(entry)
+        item["examples"] = out
 
 
 def main():
@@ -153,7 +214,8 @@ def main():
         current = OUT.read_text(encoding="utf-8") if OUT.is_file() else ""
         if current != text:
             raise SystemExit(f"{OUT.relative_to(ROOT)} is out of date: run python3 tools/build_commands.py")
-        print(f"{OUT.relative_to(ROOT)} is up to date ({len(commands)} commands)")
+        examples = sum(len(i.get("examples", [])) for i in commands)
+        print(f"{OUT.relative_to(ROOT)} is up to date ({len(commands)} commands, {examples} examples)")
         return
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(text, encoding="utf-8")
@@ -161,6 +223,8 @@ def main():
     print("platforms:", dict(Counter(i["platform"] for i in commands)))
     print("categories:", dict(Counter(i["category"] for i in commands)))
     print("dangerous:", sum(1 for i in commands if i.get("danger")))
+    with_examples = [i for i in commands if i.get("examples")]
+    print("examples:", sum(len(i["examples"]) for i in with_examples), "for", len(with_examples), "commands")
 
 
 if __name__ == "__main__":

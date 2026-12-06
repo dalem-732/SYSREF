@@ -15,6 +15,7 @@ import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import com.sysref.commands.FileFavoritesStorage
+import com.sysref.commands.FileHistoryStorage
 import com.sysref.commands.ui.AppShortcut
 import com.sysref.commands.ui.SysRefRoot
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -37,6 +38,7 @@ fun main(args: Array<String>) {
     application {
         val shortcuts = remember { MutableSharedFlow<AppShortcut>(extraBufferCapacity = 8) }
         val storage = remember { FileFavoritesStorage() }
+        val history = remember { FileHistoryStorage() }
         val icon = remember {
             val stream = Thread.currentThread().contextClassLoader.getResourceAsStream("sysref-icon.png")
             stream?.use { BitmapPainter(Image.makeFromEncoded(it.readBytes()).toComposeImageBitmap()) }
@@ -59,6 +61,7 @@ fun main(args: Array<String>) {
             window.minimumSize = Dimension(420, 560)
             SysRefRoot(
                 favoritesStorage = storage,
+                historyStorage = history,
                 initialMode = launch.screen,
                 initialPlatform = launch.platform,
                 initialCategory = launch.category,

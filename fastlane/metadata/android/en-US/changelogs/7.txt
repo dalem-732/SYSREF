@@ -1,0 +1,1 @@
+Parameter substitution: tapping a command with <host>, <file> etc. opens a dialog with fields and a live preview; last values are remembered. 301 usage examples for 150 common Linux, Windows, git, Docker and Kubernetes commands. Search history: the last 10 queries under the search field.

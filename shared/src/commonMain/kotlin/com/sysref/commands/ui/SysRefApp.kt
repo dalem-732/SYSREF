@@ -29,10 +29,17 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sysref.commands.CommandEntry
+import com.sysref.commands.CommandExample
 import com.sysref.commands.FavoritesStorage
+import com.sysref.commands.HistoryStorage
+import com.sysref.commands.MemoryHistoryStorage
 import com.sysref.commands.SearchFilter
+import com.sysref.commands.addToHistory
+import com.sysref.commands.hasPlaceholders
 import com.sysref.commands.loadCommands
 import com.sysref.commands.migrateFavorites
+import com.sysref.commands.rememberParams
+import com.sysref.commands.removeFromHistory
 import com.sysref.commands.resources.Res
 import com.sysref.commands.resources.copied
 import com.sysref.commands.resources.copied_danger
@@ -57,6 +64,7 @@ private sealed interface LoadState {
 @Composable
 fun SysRefRoot(
     favoritesStorage: FavoritesStorage,
+    historyStorage: HistoryStorage = MemoryHistoryStorage(),
     initialMode: String = Screen.BROWSE.id,
     initialPlatform: String? = null,
     initialCategory: String? = null,
@@ -80,6 +88,7 @@ fun SysRefRoot(
             commands = (state as? LoadState.Ready)?.commands,
             loadError = (state as? LoadState.Failed)?.message,
             favoritesStorage = favoritesStorage,
+            historyStorage = historyStorage,
             initialScreen = target.screen,
             initialPlatform = target.platformId,
             initialCategory = target.categoryId,
@@ -96,6 +105,7 @@ fun SysRefApp(
     commands: List<CommandEntry>?,
     loadError: String? = null,
     favoritesStorage: FavoritesStorage,
+    historyStorage: HistoryStorage = MemoryHistoryStorage(),
     initialScreen: Screen = Screen.BROWSE,
     initialPlatform: String? = null,
     initialCategory: String? = null,
@@ -120,6 +130,24 @@ fun SysRefApp(
         mutableStateOf(migrated)
     }
     var focusSearchTick by remember { mutableIntStateOf(0) }
+    var history by remember { mutableStateOf(historyStorage.loadQueries()) }
+    var params by remember { mutableStateOf(historyStorage.loadParams()) }
+    var pendingCopy by remember { mutableStateOf<CopyRequest?>(null) }
+
+    /** Remembers the current query once it proved useful: Enter/search key, or an actual copy or a star from the results. */
+    fun recordQuery() {
+        if (screen != Screen.SEARCH) return
+        val updated = addToHistory(history, query)
+        if (updated != history) {
+            history = updated
+            historyStorage.saveQueries(updated)
+        }
+    }
+
+    fun updateHistory(updated: List<String>) {
+        history = updated
+        historyStorage.saveQueries(updated)
+    }
 
     fun goBack() {
         when {
@@ -138,8 +166,11 @@ fun SysRefApp(
                     screen = Screen.SEARCH
                     focusSearchTick++
                 }
-                AppShortcut.Escape ->
-                    if (screen == Screen.SEARCH && query.isNotEmpty()) query = "" else goBack()
+                AppShortcut.Escape -> when {
+                    pendingCopy != null -> pendingCopy = null
+                    screen == Screen.SEARCH && query.isNotEmpty() -> query = ""
+                    else -> goBack()
+                }
             }
         }
     }
@@ -152,12 +183,24 @@ fun SysRefApp(
         }
     }
 
-    fun copy(entry: CommandEntry) {
-        scope.launch { clipboard.setClipEntry(plainTextClipEntry(entry.command)) }
-        notify(if (entry.danger) Res.string.copied_danger else Res.string.copied, entry.command)
+    fun copyText(text: String, danger: Boolean) {
+        recordQuery()
+        scope.launch { clipboard.setClipEntry(plainTextClipEntry(text)) }
+        notify(if (danger) Res.string.copied_danger else Res.string.copied, text)
     }
 
+    /** Commands with `<name>` parameters open the fill-in dialog first; the rest go straight to the clipboard. */
+    fun requestCopy(text: String, danger: Boolean) {
+        if (hasPlaceholders(text)) pendingCopy = CopyRequest(text, danger) else copyText(text, danger)
+    }
+
+    fun copy(entry: CommandEntry) = requestCopy(entry.command, entry.danger)
+
+    fun copyExample(entry: CommandEntry, example: CommandExample) =
+        requestCopy(example.command, example.danger)
+
     fun toggleStar(entry: CommandEntry) {
+        recordQuery()
         val added = entry.id !in favorites
         favorites = toggleFavorite(favorites, entry.id)
         favoritesStorage.save(favorites)
@@ -198,6 +241,11 @@ fun SysRefApp(
                         onToggleFavorite = ::toggleStar,
                         onCopy = ::copy,
                         focusSearchTick = focusSearchTick,
+                        onCopyExample = ::copyExample,
+                        history = history,
+                        onSubmit = ::recordQuery,
+                        onRemoveHistory = { updateHistory(removeFromHistory(history, it)) },
+                        onClearHistory = { updateHistory(emptyList()) },
                     )
                     currentPlatform == null -> PlatformPane(
                         commands = commands,
@@ -222,9 +270,26 @@ fun SysRefApp(
                         favorites = favorites,
                         onToggleFavorite = ::toggleStar,
                         onCopy = ::copy,
+                        onCopyExample = ::copyExample,
                     )
                 }
             }
+        }
+        pendingCopy?.let { request ->
+            ParamsDialog(
+                request = request,
+                remembered = params,
+                onDismiss = { pendingCopy = null },
+                onCopy = { text, values ->
+                    pendingCopy = null
+                    val updated = rememberParams(params, values)
+                    if (updated != params) {
+                        params = updated
+                        historyStorage.saveParams(updated)
+                    }
+                    copyText(text, request.danger)
+                },
+            )
         }
         SnackbarHost(
             hostState = snackbar,

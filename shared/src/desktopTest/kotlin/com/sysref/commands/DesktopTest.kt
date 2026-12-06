@@ -117,4 +117,62 @@ class DesktopTest {
         val xdg = defaultFavoritesFile("Linux", { if (it == "XDG_CONFIG_HOME") "/tmp/cfg" else null }, "/home/a")
         assertEquals("/tmp/cfg/sysref/favorites.json", xdg.path)
     }
+
+    @Test
+    fun bundledExamplesAreWellFormed() {
+        val commands = parseCommands(File("src/commonMain/composeResources/files/commands.json").readText())
+        val withExamples = commands.filter { it.examples.isNotEmpty() }
+        val total = withExamples.sumOf { it.examples.size }
+        assertTrue(withExamples.size >= 100, "commands with examples: ${withExamples.size}")
+        assertTrue(total in 150..400, "examples: $total")
+        val platforms = withExamples.map { it.platform }.toSet()
+        listOf("debian", "rhel", "suse", "arch", "linux", "cmd", "ps").forEach { assertTrue(it in platforms, it) }
+        val categories = withExamples.map { it.category }.toSet()
+        listOf("git", "kubernetes", "nettools", "network", "docker").forEach { assertTrue(it in categories, it) }
+        withExamples.forEach { entry ->
+            assertTrue(entry.examples.size <= 5, entry.id)
+            assertEquals(entry.examples.size, entry.examples.map { it.command }.toSet().size, entry.id)
+            entry.examples.forEach { example ->
+                assertTrue(example.command.isNotBlank() && example.description.isNotBlank(), entry.id)
+                assertTrue(example.command != entry.command, entry.id)
+                assertTrue('\n' !in example.command, entry.id)
+            }
+        }
+        val find = commands.first { it.id == "linux/files/find <каталог> -name '<шаблон>'" }
+        assertTrue(find.examples.any { it.command.endsWith("-delete") && it.danger })
+    }
+
+    @Test
+    fun databasePlaceholdersUseAngleBrackets() {
+        val commands = parseCommands(File("src/commonMain/composeResources/files/commands.json").readText())
+        val names = commands.flatMap { placeholderNames(it.command) }.toSet()
+        assertTrue("хост" in names && "пакет" in names && "файл" in names)
+        val ssl = commands.first { it.command.startsWith("openssl s_client") && "</dev/null" in it.command }
+        assertEquals(listOf("хост"), placeholderNames(ssl.command))
+        assertTrue(commands.count { hasPlaceholders(it.command) } > 700)
+    }
+
+    @Test
+    fun fileHistoryStorageRoundTrip() {
+        val dir = Files.createTempDirectory("sysref").toFile()
+        val storage = FileHistoryStorage(File(dir, "nested"))
+        assertEquals(emptyList(), storage.loadQueries())
+        assertEquals(emptyMap(), storage.loadParams())
+        storage.saveQueries(listOf("nmap", "журнал"))
+        storage.saveParams(mapOf("хост" to "srv01", "пакет" to "nginx"))
+        val reloaded = FileHistoryStorage(File(dir, "nested"))
+        assertEquals(listOf("nmap", "журнал"), reloaded.loadQueries())
+        assertEquals(mapOf("хост" to "srv01", "пакет" to "nginx"), reloaded.loadParams())
+        assertEquals(listOf("history.json", "params.json"), File(dir, "nested").list()!!.sorted())
+        File(dir, "nested/history.json").writeText("{broken")
+        assertEquals(emptyList(), FileHistoryStorage(File(dir, "nested")).loadQueries())
+        dir.deleteRecursively()
+    }
+
+    @Test
+    fun historyStorageNextToFavorites() {
+        val linux = defaultConfigDir("Linux", { null }, "/home/a")
+        assertEquals("/home/a/.config/sysref", linux.path)
+        assertEquals(File(linux, "favorites.json"), defaultFavoritesFile("Linux", { null }, "/home/a"))
+    }
 }

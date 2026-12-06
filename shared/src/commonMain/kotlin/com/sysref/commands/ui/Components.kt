@@ -11,11 +11,16 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -31,6 +36,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sysref.commands.CommandEntry
+import com.sysref.commands.CommandExample
 import com.sysref.commands.categoryById
 import com.sysref.commands.platformById
 import com.sysref.commands.resources.Res
@@ -39,6 +45,8 @@ import com.sysref.commands.resources.danger_description
 import com.sysref.commands.resources.danger_mark
 import com.sysref.commands.resources.db_count
 import com.sysref.commands.resources.db_loading
+import com.sysref.commands.resources.examples_hide
+import com.sysref.commands.resources.examples_show
 import com.sysref.commands.resources.meta
 import com.sysref.commands.resources.mode_browse
 import com.sysref.commands.resources.mode_search
@@ -132,10 +140,74 @@ internal fun CommandBlock(
     onCopy: (CommandEntry) -> Unit,
     favorite: Boolean,
     onToggleFavorite: () -> Unit,
+    onCopyExample: (CommandEntry, CommandExample) -> Unit = { _, _ -> },
 ) {
-    Row(Modifier.fillMaxWidth()) {
-        CommandText(entry, query, onCopy, Modifier.weight(1f))
-        StarToggle(favorite = favorite, onToggle = onToggleFavorite)
+    Column(Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth()) {
+            CommandText(entry, query, onCopy, Modifier.weight(1f))
+            StarToggle(favorite = favorite, onToggle = onToggleFavorite)
+        }
+        if (entry.examples.isNotEmpty()) {
+            Examples(entry, query, onCopyExample)
+        }
+    }
+}
+
+@Composable
+private fun Examples(
+    entry: CommandEntry,
+    query: String,
+    onCopyExample: (CommandEntry, CommandExample) -> Unit,
+) {
+    var expanded by rememberSaveable(entry.id) { mutableStateOf(false) }
+    val label = if (expanded) {
+        stringResource(Res.string.examples_hide)
+    } else {
+        stringResource(Res.string.examples_show, entry.examples.size)
+    }
+    Text(
+        text = label,
+        color = Amber,
+        fontFamily = Mono,
+        fontSize = 12.sp,
+        modifier = Modifier
+            .padding(start = 8.dp)
+            .heightIn(min = 36.dp)
+            .toggleable(value = expanded, role = Role.Button, onValueChange = { expanded = it })
+            .padding(horizontal = 6.dp, vertical = 8.dp),
+    )
+    if (expanded) {
+        entry.examples.forEach { example ->
+            ExampleRow(example, query, danger = example.danger) { onCopyExample(entry, example) }
+        }
+        Spacer(Modifier.height(6.dp))
+    }
+}
+
+@Composable
+private fun ExampleRow(example: CommandExample, query: String, danger: Boolean, onCopy: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onCopy)
+            .padding(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 6.dp),
+    ) {
+        Text("$ ", color = if (danger) Danger else Amber, fontFamily = Mono, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = rememberHighlight(example.command, query, Phosphor, Amber, Param),
+                fontFamily = Mono,
+                fontSize = 13.sp,
+                lineHeight = 18.sp,
+            )
+            Text(
+                text = example.description,
+                color = PhosphorMuted,
+                fontFamily = Mono,
+                fontSize = 12.sp,
+                lineHeight = 16.sp,
+            )
+        }
     }
 }
 
@@ -179,7 +251,7 @@ private fun CommandText(
             .padding(start = 14.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
     ) {
         Text(
-            text = rememberHighlight(entry.command, query, Phosphor, Amber),
+            text = rememberHighlight(entry.command, query, Phosphor, Amber, Param),
             fontFamily = Mono,
             fontWeight = FontWeight.Bold,
             fontSize = 15.sp,
@@ -206,7 +278,7 @@ private fun CommandText(
 }
 
 @Composable
-private fun DangerMark() {
+internal fun DangerMark() {
     val description = stringResource(Res.string.danger_description)
     Text(
         text = stringResource(Res.string.danger_mark),

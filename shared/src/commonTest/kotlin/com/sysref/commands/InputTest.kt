@@ -36,4 +36,27 @@ class InputTest {
         assertTrue(commands[1].danger)
         assertEquals("linux/files/rm -rf <каталог>", commands[1].id)
     }
+
+    @Test
+    fun examplesAreParsedAndOptional() {
+        val text = """
+            {"version": 1, "commands": [
+              {"command": "ls", "description": "Список.", "platform": "linux", "category": "files"},
+              {"command": "find <каталог> -name '<шаблон>'", "description": "Найти.", "platform": "linux", "category": "files",
+               "examples": [
+                 {"command": "find /etc -name '*.conf'", "description": "Все конфиги."},
+                 {"command": "find . -name '*.log' -delete", "description": "Удалить журналы.", "danger": true}
+               ]}
+            ]}
+        """.trimIndent()
+        val commands = parseCommands(text)
+        assertTrue(commands[0].examples.isEmpty())
+        assertEquals(
+            listOf(
+                CommandExample("find /etc -name '*.conf'", "Все конфиги."),
+                CommandExample("find . -name '*.log' -delete", "Удалить журналы.", danger = true),
+            ),
+            commands[1].examples,
+        )
+    }
 }

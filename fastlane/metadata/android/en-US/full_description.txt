@@ -8,6 +8,8 @@ Platform filters: all, linux, deb, rhel, suse, arch, cmd, and ps. A distribution
 
 Favorites: tap the star next to a command to save it, and use the favorites chip to show only saved commands, together with search and platform filters. Favorites are stored on the device only.
 
+Parameters such as <host> or <file> are highlighted. Tapping a command with parameters opens a small dialog with a field for each one and a live preview, and copies the filled line; the last values are remembered. 150 common commands have 301 usage examples that can be copied the same way. Recent searches appear under the empty search field.
+
 Platforms: Debian/Ubuntu, RHEL/Fedora (Rocky and CentOS use the same set), openSUSE, Arch, commands common to Linux, Windows Command Prompt, and PowerShell.
 
 Sections include packages, services, firewall, network, network diagnostics, users, disks, LVM, files and directories, permissions, archives, text, processes, systemd, the scheduler, logs and security, the shell, remote access, Git, Docker, Kubernetes, nginx, SELinux, the system, boot and recovery, scheduled tasks, the registry, and AD/DNS/DHCP.
