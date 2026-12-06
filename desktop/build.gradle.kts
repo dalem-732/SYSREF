@@ -1,4 +1,5 @@
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
+import org.jetbrains.compose.desktop.application.tasks.AbstractJPackageTask
 
 plugins {
     alias(libs.plugins.kotlin.jvm)
@@ -54,5 +55,19 @@ compose.desktop {
                 shortcut = true
             }
         }
+    }
+}
+
+// jpackage is invoked with --app-image for .deb/.rpm, and the Compose plugin
+// then omits --resource-dir. Pass our installer scriptlets explicitly so an
+// upgrade does not remove the desktop menu entry. See packaging/jpackage-linux.
+val linuxJpackageResources = layout.projectDirectory.dir("packaging/jpackage-linux")
+tasks.withType<AbstractJPackageTask>().configureEach {
+    if (targetFormat == TargetFormat.Deb || targetFormat == TargetFormat.Rpm) {
+        inputs.dir(linuxJpackageResources)
+        freeArgs.addAll(
+            "--resource-dir",
+            linuxJpackageResources.asFile.absolutePath,
+        )
     }
 }
