@@ -48,6 +48,7 @@ import com.sysref.commands.resources.favorite_removed
 import com.sysref.commands.resources.load_error
 import com.sysref.commands.resources.loading
 import com.sysref.commands.toggleFavorite
+import com.sysref.commands.update.AppUpdater
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
@@ -72,6 +73,7 @@ fun SysRefRoot(
     initialFilter: String = SearchFilter.ALL.id,
     initialFavoritesOnly: Boolean = false,
     shortcuts: Flow<AppShortcut> = emptyFlow(),
+    updater: AppUpdater? = null,
 ) {
     val state by produceState<LoadState>(LoadState.Loading) {
         value = try {
@@ -97,6 +99,7 @@ fun SysRefRoot(
             initialFavoritesOnly = initialFavoritesOnly,
             shortcuts = shortcuts,
         )
+        UpdatePrompt(updater)
     }
 }
 
