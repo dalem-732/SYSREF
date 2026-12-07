@@ -2,7 +2,7 @@
 
 Офлайн-справочник команд системного администратора. Интерфейс на русском и английском (по языку системы) и выглядит как терминал: чёрный фон, моноширинный шрифт, зелёный и янтарный текст, строка запроса в виде `> _`.
 
-Сеть приложению не нужна. Все 2002 команды лежат внутри APK. Нажатие на строку копирует команду в буфер обмена.
+Для работы справочника сеть не нужна: все 2002 команды лежат внутри APK. Сеть используется только для проверки обновлений (см. [Обновления](#обновления)). Нажатие на строку копирует команду в буфер обмена.
 
 Идентификатор приложения: `com.sysref.commands`.
 
@@ -253,11 +253,18 @@ app/build/outputs/apk/debug/app-debug.apk
 
 ```bash
 export ANDROID_HOME="$HOME/Android/Sdk"   # или путь к вашему SDK
-./gradlew :app:assembleDebug
-./gradlew :app:assembleRelease
+./gradlew :app:assembleGithubDebug     # debug с обновлением из приложения (GitHub)
+./gradlew :app:assembleFdroidDebug     # debug без обновления (F-Droid)
+./gradlew :app:assembleGithubRelease   # release для GitHub Releases (подпись из KEYSTORE_FILE)
+./gradlew :app:assembleFdroidRelease   # release для F-Droid
 ./gradlew :shared:desktopTest :shared:testAndroidHostTest   # unit-тесты общего кода
-./gradlew :app:lintDebug                                   # Android lint
+./gradlew :app:lintGithubDebug :app:lintFdroidDebug        # Android lint
 ```
+
+Android-модуль собирается в двух вариантах (product flavors): `github` — APK для GitHub Releases с проверкой
+обновлений, `fdroid` — без неё. APK лежат в `app/build/outputs/apk/<github|fdroid>/<debug|release>/`. У обоих
+вариантов один `applicationId` (`com.sysref.commands`), но подписи разные (GitHub Releases и F-Droid), поэтому
+перейти с одного на другой можно только через удаление приложения.
 
 Десктоп (нужен JDK 17+ с `jpackage`, например Temurin):
 
@@ -312,6 +319,25 @@ export KEY_PASSWORD=...
 
 `.github/workflows/release.yml` запускается на теги `v*` и вручную. Он собирает подписанный APK, DEB, RPM, tar.gz и MSI. Право на запись (`contents: write`) есть только у шага публикации релиза. Если секрет `KEYSTORE_BASE64` пуст, сборка APK останавливается с понятной ошибкой. Все actions закреплены по SHA коммита.
 
+## Обновления
+
+С версии 1.7.0 при запуске приложение проверяет последний релиз (`api.github.com/repos/dalem-732/SYSREF/releases/latest`;
+по сети — не чаще раза в 6 часов, между проверками используется сохранённый ответ). Если версия новее установленной,
+появляется окно с описанием изменений и кнопками «Обновить» / «Позже».
+
+- Android: «Обновить» скачивает APK во внутреннюю папку приложения (с прогрессом) и открывает системный запрос установки.
+  На Android 8+ при первом обновлении нужно разрешить SYSREF «Установку неизвестных приложений» — приложение откроет
+  этот экран, после возврата установка продолжится. Для этого у варианта `github` есть разрешения `INTERNET` и `REQUEST_INSTALL_PACKAGES`.
+- **Сборка для F-Droid (вариант `fdroid`) обновление не содержит**: она не проверяет релизы и не показывает окно,
+  в её манифесте нет `INTERNET`, `REQUEST_INSTALL_PACKAGES` и FileProvider для обновлений. Обновляет приложение сам F-Droid.
+- Windows: скачивается `.msi` и запускается `msiexec /i`.
+- Linux: по `/etc/os-release` выбирается `.rpm` (openSUSE, Fedora, RHEL…) или `.deb` (Debian, Ubuntu…); установка идёт через
+  `pkexec zypper|dnf|apt-get` (системный запрос пароля), без `pkexec` — через `xdg-open` (центр приложений).
+- Если подходящего файла в релизе нет (macOS, tar.gz-установка), открывается страница релиза.
+- Проверка работает только в установленной десктопной сборке (jpackage задаёт `jpackage.app-version`); при запуске из Gradle её нет.
+
+Загрузки лежат в `filesDir/updates` (Android) и `<папка настроек>/updates` (десктоп).
+
 ## Установка APK
 
 Файл для установки вручную - `app-debug.apk` (или подписанный release).
@@ -338,7 +364,10 @@ export KEY_PASSWORD=...
 
 ## F-Droid
 
-F-Droid собирает только Android-модуль `app` (`subdir: app`). Модули `shared` и `desktop` ему не мешают, все зависимости берутся из Google Maven и Maven Central. Сборка `assembleRelease` без `KEYSTORE_FILE` остаётся неподписанной: F-Droid собирает её сам и подписывает своим ключом. Тексты, значок и снимки карточки лежат в `fastlane/metadata/android/` (`ru` и `en-US`).
+F-Droid собирает только Android-модуль `app` (`subdir: app`). Модули `shared` и `desktop` ему не мешают, все зависимости берутся из Google Maven и Maven Central. С версии 1.7.0 у Android-модуля два варианта сборки, и F-Droid должен собирать вариант без обновления:
+в метаданных fdroiddata у новых сборок нужно указать `gradle: [fdroid]` (задача `assembleFdroidRelease`).
+Если оставить `gradle: [yes]`, `assembleRelease` соберёт оба APK, включая вариант `github` с обновлением.
+Сборка без `KEYSTORE_FILE` остаётся неподписанной: F-Droid собирает её сам и подписывает своим ключом. Тексты, значок и снимки карточки лежат в `fastlane/metadata/android/` (`ru` и `en-US`).
 
 Черновик метаданных для репозитория [fdroiddata](https://gitlab.com/fdroid/fdroiddata) - `docs/fdroid-metadata.yml`. В сборку приложения он не входит. В fdroiddata его кладут как `metadata/com.sysref.commands.yml`. В нём строки `Builds` для опубликованных тегов `v1.0.0`-`v1.3.0`, новые теги `fdroid checkupdates` добавит сам (`AutoUpdateMode: Version`, `UpdateCheckMode: Tags`). Зависимости только из Google Maven и Maven Central, без сервисов Google, трекеров и разрешений. Как повторить подготовку: [docs/fdroid-inclusion.md](docs/fdroid-inclusion.md).
 

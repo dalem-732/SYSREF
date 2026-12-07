@@ -9,6 +9,8 @@ import androidx.core.view.WindowCompat
 import com.sysref.commands.ui.SysRefRoot
 
 class MainActivity : ComponentActivity() {
+    private val updaterSupport: UpdaterSupport = FlavorUpdaterSupport
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -31,8 +33,14 @@ class MainActivity : ComponentActivity() {
                 initialQuery = query,
                 initialFilter = filter.orEmpty(),
                 initialFavoritesOnly = favoritesOnly,
+                updater = updaterSupport.create(this),
             )
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        updaterSupport.onResume()
     }
 
     private fun Intent.safeString(key: String): String? = runCatching { getStringExtra(key) }.getOrNull()

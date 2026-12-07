@@ -39,6 +39,7 @@ fun main(args: Array<String>) {
         val shortcuts = remember { MutableSharedFlow<AppShortcut>(extraBufferCapacity = 8) }
         val storage = remember { FileFavoritesStorage() }
         val history = remember { FileHistoryStorage() }
+        val updater = remember { DesktopUpdater() }
         val icon = remember {
             val stream = Thread.currentThread().contextClassLoader.getResourceAsStream("sysref-icon.png")
             stream?.use { BitmapPainter(Image.makeFromEncoded(it.readBytes()).toComposeImageBitmap()) }
@@ -69,6 +70,7 @@ fun main(args: Array<String>) {
                 initialFilter = launch.filter,
                 initialFavoritesOnly = launch.favoritesOnly,
                 shortcuts = shortcuts,
+                updater = updater,
             )
         }
     }

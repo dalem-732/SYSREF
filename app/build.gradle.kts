@@ -11,12 +11,24 @@ android {
         version = release(37) { minorApiLevel = 1 }
     }
 
+    flavorDimensions += "distribution"
+    productFlavors {
+        // GitHub Releases: checks for updates and installs them.
+        create("github") {
+            dimension = "distribution"
+        }
+        // F-Droid: no updater, no INTERNET / REQUEST_INSTALL_PACKAGES.
+        create("fdroid") {
+            dimension = "distribution"
+        }
+    }
+
     defaultConfig {
         applicationId = "com.sysref.commands"
         minSdk = 24
         targetSdk = 36
-        versionCode = 8
-        versionName = "1.6.1"
+        versionCode = 9
+        versionName = "1.7.0"
     }
 
     if (releaseKeystore != null) {
