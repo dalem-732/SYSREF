@@ -1,1 +1,1 @@
-In-app updates: on start SYSREF checks the latest GitHub release and offers to download and install it (APK on Android, MSI on Windows, DEB/RPM on Linux).
+In-app updates: on start SYSREF checks the latest GitHub release and offers to download and install it (APK on Android, MSI on Windows, DEB/RPM on Linux). The F-Droid build comes without the updater.

@@ -44,3 +44,13 @@ AutoUpdateMode: Version
 UpdateCheckMode: Tags
 CurrentVersion: 1.3.0
 CurrentVersionCode: 4
+
+# Внимание: начиная с v1.7.0 в app есть product flavors github и fdroid.
+# Новые сборки нужно добавлять с flavor fdroid (без обновления из приложения):
+#   - versionName: 1.7.0
+#     versionCode: 9
+#     commit: v1.7.0
+#     subdir: app
+#     gradle:
+#       - fdroid
+# Иначе `gradle: [yes]` соберёт оба варианта, включая github с обновлением.
