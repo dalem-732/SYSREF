@@ -1,6 +1,6 @@
 # SYSREF и F-Droid
 
-Состояние на 8 декабря 2026 (версия 1.8.1, `versionCode` 11). Заявка в [fdroiddata](https://gitlab.com/fdroid/fdroiddata) пока не подана: политика F-Droid ждёт не менее 3 месяцев публичной разработки (репозиторий создан 23.11.2026, значит заявка возможна с конца февраля 2027).
+Состояние на 8 декабря 2026 (версия 1.8.2, `versionCode` 12). Заявка в [fdroiddata](https://gitlab.com/fdroid/fdroiddata) пока не подана: политика F-Droid ждёт не менее 3 месяцев публичной разработки (репозиторий создан 23.11.2026, значит заявка возможна с конца февраля 2027).
 
 Идентификатор приложения: `com.sysref.commands`. Корень Gradle — корень репозитория, модуль `app`, поэтому в метаданных `subdir: app`.
 
@@ -8,8 +8,7 @@
 
 | Файл | Назначение |
 |---|---|
-| `docs/fdroid-metadata.yml` | рецепт для `metadata/com.sysref.commands.yml` в fdroiddata, подпись F-Droid. Проверен `fdroid lint`, `rewritemeta`, `scanner`, `build` |
-| `docs/fdroid-metadata-reproducible.yml` | тот же рецепт с `Binaries` и `AllowedAPKSigningKeys`, с метками `<VERSION>`, `<CODE>`, `<FULL-COMMIT-HASH>`. Для первого релиза, где к GitHub Release приложен подписанный `*-fdroid.apk.bin` |
+| `docs/fdroid-metadata.yml` | итоговый рецепт для `metadata/com.sysref.commands.yml` в fdroiddata: 1.8.2, `versionCode` 12, полный хеш коммита тега `v1.8.2`, воспроизводимая сборка (`Binaries` + `AllowedAPKSigningKeys`). Проверен `fdroid lint`, `rewritemeta`, `checkupdates`, `scanner` и `fdroid build -l` со сверкой с опубликованным `.apk.bin` |
 | `fastlane/metadata/android/{ru,en-US}/` | название, описания, значок, снимки, changelog по `versionCode`. F-Droid читает их из коммита сборки |
 
 Файл `metadata/<applicationId>.yml` в этом репозитории не создают.
@@ -50,11 +49,11 @@ fdroid scanner com.sysref.commands       # 0 problems found
 fdroid build -v -l com.sysref.commands   # success
 ```
 
-Воспроизводимость: неподписанный `assembleFdroidRelease` одинаков побайтно при двух сборках, в разных каталогах и в сборке F-Droid. Подписанный проектным ключом APK совпадает с неподписанным после `apksigcopier compare` и `fdroidserver.common.verify_apks`.
+Воспроизводимость: `fdroid build -l` скачивает `sysref-v1.8.2-fdroid.apk.bin` из релиза и сверяет его со своей сборкой (apksigcopier): «successfully verified», подписант разрешён. Кроме того, неподписанный `assembleFdroidRelease` одинаков побайтно при двух сборках, в разных каталогах и в сборке F-Droid.
 
 ## Воспроизводимая сборка (`Binaries`)
 
-F-Droid подписывает своим ключом, если не включить воспроизводимость, и включить её позже нельзя. Поэтому `release.yml` собирает ещё и `assembleFdroidRelease` тем же ключом и кладёт в релиз `sysref-<тег>-fdroid.apk.bin`. Расширение `.apk.bin` выбрано намеренно: встроенное обновление уже выпущенных github-сборок берёт первый `*.apk` из релиза и не должно подхватить сборку без обновления. Отпечаток сертификата проекта (SHA-256): `4b46f42df07f4b42adc14186b5a87a660c116e8b8f9368607ca33722920a7a29`.
+Выбрана воспроизводимая сборка с ключом проекта (F-Droid подписывает своим ключом, если её не включить, и включить позже нельзя). `release.yml` собирает ещё и `assembleFdroidRelease` тем же ключом и кладёт в релиз `sysref-<тег>-fdroid.apk.bin`. Расширение `.apk.bin` выбрано намеренно: встроенное обновление уже выпущенных github-сборок берёт первый `*.apk` из релиза и не должно подхватить сборку без обновления. Отпечаток сертификата проекта (SHA-256): `4b46f42df07f4b42adc14186b5a87a660c116e8b8f9368607ca33722920a7a29`.
 
 Ключ тот же, поэтому APK из GitHub и из F-Droid подписаны одинаково, но у них разные варианты: поверх fdroid-сборки github-сборка с обновлением встаёт без удаления, и наоборот.
 
@@ -64,6 +63,6 @@ F-Droid подписывает своим ключом, если не включ
 2. Добавить `changelogs/<versionCode>.txt` в `ru` и `en-US`. Текст должен быть верен для сборки F-Droid: не пишите про обновление из GitHub.
 3. Обновить снимки, если изменился интерфейс.
 4. PR, слияние в `main`, тег `v<versionName>`, пуш тега.
-5. В fdroiddata при `AutoUpdateMode: Version` новый тег подхватит `fdroid checkupdates`. Если версия новая, а рецепт ещё не включён, обновите `Builds`, `CurrentVersion`, `CurrentVersionCode` и полный хеш коммита.
+5. Релиз обязан содержать `sysref-<тег>-fdroid.apk.bin`: без него сверка `Binaries` в F-Droid не пройдёт. После включения в fdroiddata при `AutoUpdateMode: Version` новый тег подхватит `fdroid checkupdates`; если нет, обновите `Builds`, `CurrentVersion`, `CurrentVersionCode` и полный хеш коммита.
 
 Не поднимайте `versionName`, оставляя прежний `versionCode`: F-Droid публикует код версии.
