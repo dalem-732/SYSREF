@@ -378,9 +378,9 @@ export KEY_PASSWORD=...
 F-Droid собирает только Android-модуль `app` (`subdir: app`). Модули `shared` и `desktop` ему не мешают, все зависимости берутся из Google Maven и Maven Central. С версии 1.7.0 у Android-модуля два варианта сборки, и F-Droid должен собирать вариант без обновления:
 в метаданных fdroiddata у новых сборок нужно указать `gradle: [fdroid]` (задача `assembleFdroidRelease`).
 Если оставить `gradle: [yes]`, `assembleRelease` соберёт оба APK, включая вариант `github` с обновлением.
-Сборка без `KEYSTORE_FILE` остаётся неподписанной: F-Droid собирает её сам и подписывает своим ключом. Тексты, значок и снимки карточки лежат в `fastlane/metadata/android/` (`ru` и `en-US`).
+Сборка без `KEYSTORE_FILE` остаётся неподписанной. Сборка воспроизводимая: к каждому релизу с 1.8.2 прикладывается `sysref-v<версия>-fdroid.apk.bin`, подписанный ключом проекта, и F-Droid сверяет с ним свою сборку (`Binaries` и `AllowedAPKSigningKeys` в рецепте). Тексты, значок и снимки карточки лежат в `fastlane/metadata/android/` (`ru` и `en-US`).
 
-Черновик метаданных для репозитория [fdroiddata](https://gitlab.com/fdroid/fdroiddata) - `docs/fdroid-metadata.yml`. В сборку приложения он не входит. В fdroiddata его кладут как `metadata/com.sysref.commands.yml`. В нём строки `Builds` для опубликованных тегов `v1.0.0`-`v1.3.0`, новые теги `fdroid checkupdates` добавит сам (`AutoUpdateMode: Version`, `UpdateCheckMode: Tags`). Зависимости только из Google Maven и Maven Central, без сервисов Google, трекеров и разрешений. Как повторить подготовку: [docs/fdroid-inclusion.md](docs/fdroid-inclusion.md).
+Рецепт для репозитория [fdroiddata](https://gitlab.com/fdroid/fdroiddata) - `docs/fdroid-metadata.yml`. В сборку приложения он не входит. В fdroiddata его кладут как `metadata/com.sysref.commands.yml`. В нём одна сборка (последняя версия), новые теги `fdroid checkupdates` добавит сам (`AutoUpdateMode: Version`, `UpdateCheckMode: Tags`). Зависимости только из Google Maven и Maven Central, без сервисов Google, трекеров и разрешений. Как повторить подготовку: [docs/fdroid-inclusion.md](docs/fdroid-inclusion.md).
 
 ## Лицензия
 
