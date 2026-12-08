@@ -21,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.material3.Text
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -41,6 +42,11 @@ import com.sysref.commands.resources.update_open_page
 import com.sysref.commands.resources.update_permission
 import com.sysref.commands.resources.update_started
 import com.sysref.commands.resources.update_cancel
+import com.sysref.commands.resources.update_check
+import com.sysref.commands.resources.update_check_failed
+import com.sysref.commands.resources.update_checking
+import com.sysref.commands.resources.update_latest
+import com.sysref.commands.resources.update_latest_unknown
 import com.sysref.commands.update.AppUpdater
 import com.sysref.commands.update.InstallResult
 import com.sysref.commands.update.ReleaseInfo
@@ -181,4 +187,76 @@ private fun UpdateKey(label: String, primary: Boolean, onClick: () -> Unit) {
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 8.dp),
     )
+}
+
+private sealed interface ManualState {
+    data object Idle : ManualState
+    data object Checking : ManualState
+    data class Latest(val version: String) : ManualState
+    data class Failed(val message: String) : ManualState
+}
+
+/**
+ * Entry "> Проверить обновления" with the installed version, for the bottom of the platform list.
+ * Only built when an updater exists (GitHub builds and desktop); the F-Droid build passes null.
+ */
+@Composable
+internal fun UpdateCheckEntry(updater: AppUpdater) {
+    var state by remember { mutableStateOf<ManualState>(ManualState.Idle) }
+    var release by remember { mutableStateOf<ReleaseInfo?>(null) }
+    val scope = rememberCoroutineScope()
+    val installed = updater.currentVersion
+
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clickable(enabled = state != ManualState.Checking) {
+                state = ManualState.Checking
+                scope.launch {
+                    try {
+                        val found = UpdateLogic.check(updater, force = true)
+                        if (found != null) {
+                            release = found
+                            state = ManualState.Idle
+                        } else {
+                            state = ManualState.Latest(updater.currentVersion.orEmpty())
+                        }
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        state = ManualState.Failed(e.message ?: e::class.simpleName.orEmpty())
+                    }
+                }
+            }
+            .padding(horizontal = 14.dp, vertical = 10.dp)
+            .heightIn(min = 48.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                "> ${stringResource(Res.string.update_check)}",
+                color = Phosphor,
+                fontFamily = Mono,
+                fontWeight = FontWeight.Bold,
+                fontSize = 16.sp,
+                modifier = Modifier.weight(1f),
+            )
+            if (installed != null) {
+                Text("v$installed", color = Amber, fontFamily = Mono, fontSize = 13.sp)
+            }
+        }
+        val (status, color) = when (val s = state) {
+            ManualState.Idle -> null to PhosphorMuted
+            ManualState.Checking -> stringResource(Res.string.update_checking) to PhosphorMuted
+            is ManualState.Latest ->
+                (if (s.version.isBlank()) stringResource(Res.string.update_latest_unknown)
+                else stringResource(Res.string.update_latest, s.version)) to Phosphor
+            is ManualState.Failed -> stringResource(Res.string.update_check_failed, s.message) to Danger
+        }
+        if (status != null) {
+            Text(status, color = color, fontFamily = Mono, fontSize = 12.sp, modifier = Modifier.padding(start = 16.dp, top = 2.dp))
+        }
+    }
+    Rule()
+
+    release?.let { UpdateDialog(updater, it, onClose = { release = null }) }
 }

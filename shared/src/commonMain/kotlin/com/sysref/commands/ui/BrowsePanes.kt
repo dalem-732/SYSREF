@@ -18,6 +18,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sysref.commands.Category
+import com.sysref.commands.update.AppUpdater
 import com.sysref.commands.CommandEntry
 import com.sysref.commands.CommandExample
 import com.sysref.commands.browsePlatforms
@@ -39,6 +40,7 @@ internal fun PlatformPane(
     favoritesCount: Int,
     onOpen: (String) -> Unit,
     onOpenFavorites: () -> Unit,
+    updater: AppUpdater? = null,
 ) {
     val counts = remember(commands) {
         browsePlatforms.associate { platform -> platform.id to commands.count { inBrowse(it, platform.id) } }
@@ -94,6 +96,9 @@ internal fun PlatformPane(
                 )
             }
             Rule()
+        }
+        if (updater != null) {
+            item(key = "update-check") { UpdateCheckEntry(updater) }
         }
     }
 }

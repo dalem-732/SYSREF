@@ -33,8 +33,11 @@ class AndroidUpdater(private val activity: Activity) : AppUpdater {
     override fun lastCheck() = prefs.getLong("checked_at", 0)
     override fun cachedRelease(): String? = prefs.getString("release_json", null)
     override fun saveCheck(time: Long, json: String) {
-        prefs.edit().putLong("checked_at", time).putString("release_json", json).apply()
+        prefs.edit().putLong("checked_at", time).putString("release_json", json)
+            .putString("checked_for_version", currentVersion).apply()
     }
+
+    override fun cachedForVersion(): String? = prefs.getString("checked_for_version", null)
 
     override suspend fun fetch(url: String): String = withContext(Dispatchers.IO) {
         val c = URL(url).openConnection() as HttpURLConnection

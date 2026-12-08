@@ -1,0 +1,1 @@
+Manual update check: a "> Check for updates" entry at the bottom of the platform list shows the installed version. A check cache written by another app version is no longer reused, and a "no newer version" answer is refreshed after an hour instead of 6 hours.

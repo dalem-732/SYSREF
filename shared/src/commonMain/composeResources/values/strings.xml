@@ -101,6 +101,11 @@
     <string name="update_failed">Update failed</string>
     <string name="update_open_page">Open release page</string>
     <string name="update_close">Close</string>
+    <string name="update_check">Check for updates</string>
+    <string name="update_checking">Checking GitHub…</string>
+    <string name="update_latest">You have the latest version (v%1$s).</string>
+    <string name="update_latest_unknown">No newer version found.</string>
+    <string name="update_check_failed">Could not check for updates: %1$s. GitHub may be unreachable.</string>
     <plurals name="db_count">
         <item quantity="one">database: %1$d command</item>
         <item quantity="other">database: %1$d commands</item>

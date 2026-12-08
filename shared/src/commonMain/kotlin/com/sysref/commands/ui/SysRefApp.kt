@@ -98,6 +98,7 @@ fun SysRefRoot(
             initialFilter = SearchFilter.fromId(initialFilter),
             initialFavoritesOnly = initialFavoritesOnly,
             shortcuts = shortcuts,
+            updater = updater,
         )
         UpdatePrompt(updater)
     }
@@ -116,6 +117,7 @@ fun SysRefApp(
     initialFilter: SearchFilter = SearchFilter.ALL,
     initialFavoritesOnly: Boolean = false,
     shortcuts: Flow<AppShortcut> = emptyFlow(),
+    updater: AppUpdater? = null,
 ) {
     var screen by rememberSaveable { mutableStateOf(initialScreen) }
     var platformId by rememberSaveable { mutableStateOf(initialPlatform) }
@@ -258,6 +260,7 @@ fun SysRefApp(
                             favoritesOnly = true
                             screen = Screen.SEARCH
                         },
+                        updater = updater,
                     )
                     currentCategory == null -> CategoryPane(
                         commands = commands,
