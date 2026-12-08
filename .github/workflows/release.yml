@@ -45,15 +45,25 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew :app:assembleGithubRelease
+          ./gradlew :app:assembleGithubRelease :app:assembleFdroidRelease
 
-      - name: Rename APK
-        run: cp app/build/outputs/apk/github/release/*.apk "sysref-${GITHUB_REF_NAME//\//-}.apk"
+      - name: Rename APKs
+        run: |
+          # github: with the update check. fdroid: no updater, no INTERNET.
+          # The fdroid APK is signed with the same key so F-Droid can verify
+          # its reproducible build against this file (Binaries in fdroiddata).
+          # It is uploaded as *.apk.bin on purpose: the in-app updater of
+          # released github builds takes the first *.apk asset and must never
+          # pick the fdroid build, which has no updater.
+          cp app/build/outputs/apk/github/release/*.apk "sysref-${GITHUB_REF_NAME//\//-}.apk"
+          cp app/build/outputs/apk/fdroid/release/*.apk "sysref-${GITHUB_REF_NAME//\//-}-fdroid.apk.bin"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: sysref-apk
-          path: sysref-*.apk
+          path: |
+            sysref-*.apk
+            sysref-*.apk.bin
           retention-days: 3
 
   desktop-linux:
