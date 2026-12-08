@@ -35,11 +35,15 @@ class DesktopUpdater(
     override fun now() = System.currentTimeMillis()
     override fun lastCheck(): Long = state().getProperty("checked_at")?.toLongOrNull() ?: 0
     override fun cachedRelease(): String? = runCatching { File(dir.parentFile, "update-release.json").readText() }.getOrNull()
+    override fun cachedForVersion(): String? = state().getProperty("checked_for_version")
     override fun saveCheck(time: Long, json: String) {
         runCatching {
             stateFile.parentFile.mkdirs()
             File(dir.parentFile, "update-release.json").writeText(json)
-            Properties().apply { setProperty("checked_at", time.toString()) }.let { p -> stateFile.outputStream().use { p.store(it, null) } }
+            Properties().apply {
+                setProperty("checked_at", time.toString())
+                currentVersion?.let { setProperty("checked_for_version", it) }
+            }.let { p -> stateFile.outputStream().use { p.store(it, null) } }
         }
     }
 

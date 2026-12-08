@@ -47,6 +47,9 @@ interface AppUpdater {
     fun cachedRelease(): String?
     fun saveCheck(time: Long, json: String)
 
+    /** Installed version at the time of the last successful check; null for caches written before 1.8.1. */
+    fun cachedForVersion(): String? = null
+
     /** GET [url] and return the body; throws on non-200. Must not block the main thread. */
     suspend fun fetch(url: String): String
 
@@ -130,15 +133,25 @@ object UpdateLogic {
 
     fun safeFileName(name: String): String = name.replace(Regex("[^A-Za-z0-9._-]"), "_").ifBlank { "update.bin" }
 
+    /** A cached "nothing newer" answer is reused for at most 1 h; a known newer release for 6 h. */
+    const val STALE_RECHECK_MS: Long = 1L * 3600 * 1000
+
     /**
-     * Startup check: network at most every 6 h (or when [force]), otherwise the cached answer.
-     * Returns the release only when it is newer than the installed version.
+     * Startup check. The network is used at most every 6 h, and when [force] (manual check).
+     * The cached answer is ignored when it was stored by another installed version (after an upgrade),
+     * and a cached "no newer version" answer is refreshed after 1 h instead of 6 h.
+     * Returns the release only when it is newer than the installed version; throws on a forced network error.
      */
     suspend fun check(updater: AppUpdater, force: Boolean = false): ReleaseInfo? {
         val current = updater.currentVersion ?: return null
         val now = updater.now()
         var text = updater.cachedRelease()
-        if (force || text == null || shouldCheck(now, updater.lastCheck())) {
+        val sameVersion = updater.cachedForVersion() == current
+        val cached = text?.let { runCatching { parse(it) }.getOrNull() }
+        val cachedNewer = cached != null && isNewer(cached.tag, current)
+        val interval = if (cachedNewer) CHECK_INTERVAL_MS else STALE_RECHECK_MS
+        val expired = updater.lastCheck() <= 0 || now < updater.lastCheck() || now - updater.lastCheck() >= interval
+        if (force || text == null || !sameVersion || expired) {
             text = try {
                 updater.fetch(RELEASES_API).also { updater.saveCheck(now, it) }
             } catch (e: Exception) {

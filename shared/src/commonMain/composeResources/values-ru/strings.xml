@@ -101,6 +101,11 @@
     <string name="update_failed">Не удалось обновить</string>
     <string name="update_open_page">Открыть страницу релиза</string>
     <string name="update_close">Закрыть</string>
+    <string name="update_check">Проверить обновления</string>
+    <string name="update_checking">Проверяю GitHub…</string>
+    <string name="update_latest">Установлена последняя версия (v%1$s).</string>
+    <string name="update_latest_unknown">Более новой версии не найдено.</string>
+    <string name="update_check_failed">Не удалось проверить обновления: %1$s. Возможно, GitHub недоступен.</string>
     <plurals name="db_count">
         <item quantity="one">база: %1$d команда</item>
         <item quantity="few">база: %1$d команды</item>
