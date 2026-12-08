@@ -13573,6 +13573,658 @@
       "description": "Полная справка по команде: параметры, примеры, заметки.",
       "platform": "ps",
       "category": "tasks"
+    },
+    {
+      "command": "pkg update",
+      "description": "Обновить списки пакетов из настроенных репозиториев Termux.",
+      "platform": "termux",
+      "category": "packages"
+    },
+    {
+      "command": "pkg upgrade",
+      "description": "Обновить списки пакетов и поставить обновления всех установленных пакетов (pkg сам вызывает apt update).",
+      "platform": "termux",
+      "category": "packages"
+    },
+    {
+      "command": "pkg install <пакет>",
+      "description": "Установить пакет и его зависимости; перед установкой pkg обновляет списки пакетов.",
+      "platform": "termux",
+      "category": "packages",
+      "examples": [
+        {
+          "command": "pkg install git python nodejs",
+          "description": "Поставить git, Python и Node.js одной командой."
+        },
+        {
+          "command": "pkg install openssh termux-services",
+          "description": "Поставить SSH-сервер и управление службами через runit."
+        }
+      ]
+    },
+    {
+      "command": "pkg uninstall <пакет>",
+      "description": "Удалить пакет.",
+      "platform": "termux",
+      "category": "packages"
+    },
+    {
+      "command": "pkg reinstall <пакет>",
+      "description": "Поставить установленный пакет заново.",
+      "platform": "termux",
+      "category": "packages"
+    },
+    {
+      "command": "pkg search <строка>",
+      "description": "Найти пакеты по имени или описанию.",
+      "platform": "termux",
+      "category": "packages",
+      "examples": [
+        {
+          "command": "pkg search termux-api",
+          "description": "Найти пакет с командами Termux:API."
+        }
+      ]
+    },
+    {
+      "command": "pkg show <пакет>",
+      "description": "Показать версию, зависимости и описание пакета.",
+      "platform": "termux",
+      "category": "packages"
+    },
+    {
+      "command": "pkg list-installed",
+      "description": "Список установленных пакетов.",
+      "platform": "termux",
+      "category": "packages"
+    },
+    {
+      "command": "pkg list-all",
+      "description": "Список всех пакетов, доступных в репозиториях.",
+      "platform": "termux",
+      "category": "packages"
+    },
+    {
+      "command": "pkg files <пакет>",
+      "description": "Показать файлы, установленные пакетом.",
+      "platform": "termux",
+      "category": "packages"
+    },
+    {
+      "command": "pkg clean",
+      "description": "Удалить все скачанные .deb из кэша пакетов.",
+      "platform": "termux",
+      "category": "packages"
+    },
+    {
+      "command": "pkg autoclean",
+      "description": "Удалить из кэша устаревшие .deb.",
+      "platform": "termux",
+      "category": "packages"
+    },
+    {
+      "command": "pkg --check-mirror update",
+      "description": "Заново проверить доступность зеркал и обновить списки пакетов.",
+      "platform": "termux",
+      "category": "packages"
+    },
+    {
+      "command": "apt update",
+      "description": "Обновить индексы пакетов напрямую через apt (в Termux apt работает так же, как в Debian).",
+      "platform": "termux",
+      "category": "packages"
+    },
+    {
+      "command": "apt install <пакет>",
+      "description": "Установить пакет напрямую через apt.",
+      "platform": "termux",
+      "category": "packages"
+    },
+    {
+      "command": "termux-change-repo",
+      "description": "Выбрать группу зеркал репозиториев Termux в интерактивном меню.",
+      "platform": "termux",
+      "category": "packages"
+    },
+    {
+      "command": "pkg install git",
+      "description": "Установить git в Termux.",
+      "platform": "termux",
+      "category": "packages"
+    },
+    {
+      "command": "pkg install python",
+      "description": "Установить Python 3 и pip в Termux.",
+      "platform": "termux",
+      "category": "packages"
+    },
+    {
+      "command": "pkg install nodejs",
+      "description": "Установить Node.js и npm в Termux.",
+      "platform": "termux",
+      "category": "packages"
+    },
+    {
+      "command": "pkg install x11-repo",
+      "description": "Подключить репозиторий графических пакетов Termux (нужен для Termux:X11 и рабочих столов).",
+      "platform": "termux",
+      "category": "packages"
+    },
+    {
+      "command": "termux-setup-storage",
+      "description": "Запросить доступ к памяти устройства и создать ссылки на неё в ~/storage.",
+      "platform": "termux",
+      "category": "files",
+      "examples": [
+        {
+          "command": "ls -l ~/storage",
+          "description": "Проверить, что ссылки на память устройства созданы."
+        }
+      ]
+    },
+    {
+      "command": "ls ~/storage",
+      "description": "Показать ссылки на хранилище: shared, downloads, dcim, pictures, music, movies, external-1.",
+      "platform": "termux",
+      "category": "files"
+    },
+    {
+      "command": "ls ~/storage/shared",
+      "description": "Корень общей памяти устройства (внутреннее хранилище).",
+      "platform": "termux",
+      "category": "files"
+    },
+    {
+      "command": "ls ~/storage/downloads",
+      "description": "Стандартная папка загрузок устройства.",
+      "platform": "termux",
+      "category": "files"
+    },
+    {
+      "command": "ls ~/storage/dcim",
+      "description": "Стандартная папка фото и видео с камеры.",
+      "platform": "termux",
+      "category": "files"
+    },
+    {
+      "command": "cp <файл> ~/storage/downloads/",
+      "description": "Скопировать файл из Termux в папку загрузок, чтобы его видели другие приложения.",
+      "platform": "termux",
+      "category": "files"
+    },
+    {
+      "command": "termux-info",
+      "description": "Сведения о Termux и системе (версия приложения, Android, архитектура, репозитории); полезно при обращении за помощью. Если установлен пакет termux-api, копирует вывод в буфер обмена (отключается --no-set-clipboard).",
+      "platform": "termux",
+      "category": "system",
+      "examples": [
+        {
+          "command": "termux-info --no-set-clipboard",
+          "description": "Вывести сведения, не копируя их в буфер обмена."
+        }
+      ]
+    },
+    {
+      "command": "termux-reload-settings",
+      "description": "Перечитать настройки после правки ~/.termux/termux.properties, colors.properties или font.ttf.",
+      "platform": "termux",
+      "category": "system"
+    },
+    {
+      "command": "termux-fix-shebang <файлы>",
+      "description": "Переписать строку #! в скриптах под пути Termux (/data/data/com.termux/files/usr/bin/…).",
+      "platform": "termux",
+      "category": "system"
+    },
+    {
+      "command": "termux-backup <файл.tar.gz>",
+      "description": "Сохранить каталог установки $PREFIX в tar-архив (сжатие по расширению файла). Домашний каталог не сохраняется.",
+      "platform": "termux",
+      "category": "system",
+      "examples": [
+        {
+          "command": "termux-backup ~/storage/downloads/termux-prefix.tar.gz",
+          "description": "Сохранить $PREFIX в папку загрузок, чтобы архив пережил удаление Termux."
+        }
+      ]
+    },
+    {
+      "command": "termux-restore <файл.tar.gz>",
+      "description": "Восстановить $PREFIX из архива termux-backup. Файлы в $PREFIX, которых нет в архиве, удаляются.",
+      "platform": "termux",
+      "category": "system",
+      "danger": true
+    },
+    {
+      "command": "termux-reset",
+      "description": "После подтверждения стереть каталог установки $PREFIX (пакеты, настройки в $PREFIX). Домашний каталог и общая память не трогаются.",
+      "platform": "termux",
+      "category": "system",
+      "danger": true
+    },
+    {
+      "command": "termux-wake-lock",
+      "description": "Запретить процессору засыпать (wake lock Termux), чтобы фоновые задачи продолжали работать.",
+      "platform": "termux",
+      "category": "system"
+    },
+    {
+      "command": "termux-wake-unlock",
+      "description": "Снять wake lock и разрешить процессору засыпать.",
+      "platform": "termux",
+      "category": "system"
+    },
+    {
+      "command": "nano ~/.termux/termux.properties",
+      "description": "Открыть файл настроек Termux, где задаётся extra-keys — ряд дополнительных клавиш над клавиатурой. После правки выполнить termux-reload-settings.",
+      "platform": "termux",
+      "category": "system",
+      "examples": [
+        {
+          "command": "extra-keys = [['ESC','/','-','HOME','UP','END','PGUP'], ['TAB','CTRL','ALT','LEFT','DOWN','RIGHT','PGDN']]",
+          "description": "Строка в termux.properties: два ряда дополнительных клавиш."
+        }
+      ]
+    },
+    {
+      "command": "termux-battery-status",
+      "description": "Состояние батареи в JSON: заряд, статус, температура. Требуется приложение Termux:API и пакет termux-api.",
+      "platform": "termux",
+      "category": "system"
+    },
+    {
+      "command": "termux-clipboard-get",
+      "description": "Вывести текст из системного буфера обмена Android. Требуется приложение Termux:API и пакет termux-api.",
+      "platform": "termux",
+      "category": "system"
+    },
+    {
+      "command": "termux-clipboard-set <текст>",
+      "description": "Записать текст в системный буфер обмена Android; без аргумента читает stdin. Требуется приложение Termux:API и пакет termux-api.",
+      "platform": "termux",
+      "category": "system",
+      "examples": [
+        {
+          "command": "echo 'текст' | termux-clipboard-set",
+          "description": "Записать в буфер обмена текст из stdin."
+        },
+        {
+          "command": "termux-clipboard-get",
+          "description": "Прочитать текст из буфера обмена."
+        }
+      ]
+    },
+    {
+      "command": "termux-notification --title <заголовок> --content <текст>",
+      "description": "Показать уведомление Android. Требуется приложение Termux:API и пакет termux-api.",
+      "platform": "termux",
+      "category": "system",
+      "examples": [
+        {
+          "command": "termux-notification --title 'Готово' --content 'Сборка завершена' --sound",
+          "description": "Уведомление со звуком."
+        },
+        {
+          "command": "termux-notification --id backup --title 'Бэкап' --ongoing",
+          "description": "Закреплённое уведомление с id: повторный вызов с тем же id заменит его."
+        }
+      ]
+    },
+    {
+      "command": "termux-toast <текст>",
+      "description": "Показать всплывающее сообщение (Toast). Требуется приложение Termux:API и пакет termux-api.",
+      "platform": "termux",
+      "category": "system",
+      "examples": [
+        {
+          "command": "termux-toast -g bottom -s 'Сохранено'",
+          "description": "Короткое сообщение внизу экрана."
+        }
+      ]
+    },
+    {
+      "command": "termux-location",
+      "description": "Координаты устройства в JSON (по умолчанию GPS, один запрос). Требуется приложение Termux:API и пакет termux-api.",
+      "platform": "termux",
+      "category": "system",
+      "examples": [
+        {
+          "command": "termux-location -p network -r last",
+          "description": "Последнее известное местоположение по сети."
+        }
+      ]
+    },
+    {
+      "command": "termux-sms-list",
+      "description": "Список SMS в JSON; нужны разрешение на SMS и оболочка bash. Требуется приложение Termux:API и пакет termux-api.",
+      "platform": "termux",
+      "category": "system",
+      "examples": [
+        {
+          "command": "termux-sms-list -l 5",
+          "description": "Последние 5 SMS (лимит сообщений)."
+        },
+        {
+          "command": "termux-sms-list -c",
+          "description": "Список SMS-переписок вместо отдельных сообщений."
+        }
+      ]
+    },
+    {
+      "command": "termux-camera-photo <файл.jpg>",
+      "description": "Сделать снимок и сохранить его в JPEG. Требуется приложение Termux:API и пакет termux-api.",
+      "platform": "termux",
+      "category": "system",
+      "examples": [
+        {
+          "command": "termux-camera-photo -c 1 ~/storage/dcim/photo.jpg",
+          "description": "Снимок камерой с id 1 в папку камеры устройства."
+        }
+      ]
+    },
+    {
+      "command": "termux-vibrate",
+      "description": "Вибрация устройства на 1 секунду (длительность задаётся -d в миллисекундах). Требуется приложение Termux:API и пакет termux-api.",
+      "platform": "termux",
+      "category": "system",
+      "examples": [
+        {
+          "command": "termux-vibrate -d 500 -f",
+          "description": "Вибрация на полсекунды даже в беззвучном режиме."
+        }
+      ]
+    },
+    {
+      "command": "termux-torch on",
+      "description": "Включить фонарик (вспышку); выключить — termux-torch off. Требуется приложение Termux:API и пакет termux-api.",
+      "platform": "termux",
+      "category": "system"
+    },
+    {
+      "command": "termux-share <файл>",
+      "description": "Открыть системное меню «Поделиться» для файла или текста из stdin. Требуется приложение Termux:API и пакет termux-api.",
+      "platform": "termux",
+      "category": "system",
+      "examples": [
+        {
+          "command": "echo 'привет' | termux-share -a send",
+          "description": "Поделиться текстом из stdin через действие «отправить»."
+        }
+      ]
+    },
+    {
+      "command": "termux-dialog <виджет>",
+      "description": "Диалог ввода: text, confirm, checkbox, radio, spinner, sheet, counter, date, time, speech. Требуется приложение Termux:API и пакет termux-api.",
+      "platform": "termux",
+      "category": "system",
+      "examples": [
+        {
+          "command": "termux-dialog confirm -t 'Продолжить?'",
+          "description": "Диалог подтверждения; ответ приходит в JSON."
+        },
+        {
+          "command": "termux-dialog radio -v 'a,b,c' -t 'Выбор'",
+          "description": "Выбор одного значения переключателями."
+        }
+      ]
+    },
+    {
+      "command": "termux-tts-speak <текст>",
+      "description": "Озвучить текст системным синтезатором речи (TTS). Требуется приложение Termux:API и пакет termux-api.",
+      "platform": "termux",
+      "category": "system",
+      "examples": [
+        {
+          "command": "termux-tts-speak -l ru 'Сервер запущен'",
+          "description": "Озвучить текст по-русски."
+        }
+      ]
+    },
+    {
+      "command": "termux-volume",
+      "description": "Показать уровни громкости потоков (alarm, music, notification, ring, system, call). Требуется приложение Termux:API и пакет termux-api.",
+      "platform": "termux",
+      "category": "system",
+      "examples": [
+        {
+          "command": "termux-volume music 5",
+          "description": "Выставить громкость музыки на 5."
+        }
+      ]
+    },
+    {
+      "command": "termux-job-scheduler --script <скрипт>",
+      "description": "Запланировать запуск скрипта через системный планировщик Android; периодичность — --period-ms (минимум 15 минут). Требуется приложение Termux:API и пакет termux-api.",
+      "platform": "termux",
+      "category": "system",
+      "examples": [
+        {
+          "command": "termux-job-scheduler --script ~/bin/sync.sh --job-id 1 --period-ms 900000 --persisted true",
+          "description": "Запускать скрипт примерно раз в 15 минут, в том числе после перезагрузки."
+        },
+        {
+          "command": "termux-job-scheduler --pending",
+          "description": "Список запланированных задач."
+        },
+        {
+          "command": "termux-job-scheduler --cancel --job-id 1",
+          "description": "Отменить задачу с id 1."
+        }
+      ]
+    },
+    {
+      "command": "termux-wifi-connectioninfo",
+      "description": "Сведения о текущем подключении Wi-Fi в JSON. Требуется приложение Termux:API и пакет termux-api.",
+      "platform": "termux",
+      "category": "network"
+    },
+    {
+      "command": "termux-open <файл>",
+      "description": "Открыть файл во внешнем приложении Android (по умолчанию для просмотра).",
+      "platform": "termux",
+      "category": "files"
+    },
+    {
+      "command": "termux-open-url <url>",
+      "description": "Открыть ссылку в браузере или другом приложении.",
+      "platform": "termux",
+      "category": "files"
+    },
+    {
+      "command": "pkg install proot-distro",
+      "description": "Установить proot-distro — запуск дистрибутивов Linux внутри Termux через proot.",
+      "platform": "termux",
+      "category": "docker"
+    },
+    {
+      "command": "proot-distro search <строка>",
+      "description": "Найти образы на Docker Hub.",
+      "platform": "termux",
+      "category": "docker"
+    },
+    {
+      "command": "proot-distro install <образ>",
+      "description": "Установить контейнер из образа, например ubuntu:24.04.",
+      "platform": "termux",
+      "category": "docker",
+      "examples": [
+        {
+          "command": "proot-distro install ubuntu:24.04",
+          "description": "Установить Ubuntu 24.04 из Docker Hub."
+        }
+      ]
+    },
+    {
+      "command": "proot-distro login <контейнер>",
+      "description": "Запустить оболочку внутри установленного контейнера (по умолчанию от root).",
+      "platform": "termux",
+      "category": "docker",
+      "examples": [
+        {
+          "command": "proot-distro login ubuntu --user myuser",
+          "description": "Войти в контейнер от имени пользователя myuser."
+        },
+        {
+          "command": "proot-distro login ubuntu -- /bin/uname -a",
+          "description": "Выполнить одну команду в контейнере и выйти."
+        }
+      ]
+    },
+    {
+      "command": "proot-distro list",
+      "description": "Список установленных контейнеров.",
+      "platform": "termux",
+      "category": "docker"
+    },
+    {
+      "command": "proot-distro remove <контейнер>",
+      "description": "Удалить контейнер вместе со всеми его данными.",
+      "platform": "termux",
+      "category": "docker",
+      "danger": true
+    },
+    {
+      "command": "proot-distro reset <контейнер>",
+      "description": "Переустановить контейнер с нуля из его образа; данные внутри контейнера теряются.",
+      "platform": "termux",
+      "category": "docker",
+      "danger": true
+    },
+    {
+      "command": "pkg install termux-services",
+      "description": "Установить управление службами через runit; демон служб стартует при следующем запуске оболочки.",
+      "platform": "termux",
+      "category": "services"
+    },
+    {
+      "command": "sv up <служба>",
+      "description": "Запустить службу (например, sshd).",
+      "platform": "termux",
+      "category": "services",
+      "examples": [
+        {
+          "command": "sv up sshd",
+          "description": "Запустить SSH-сервер через runit."
+        },
+        {
+          "command": "sv status sshd",
+          "description": "Проверить, работает ли SSH-сервер."
+        }
+      ]
+    },
+    {
+      "command": "sv down <служба>",
+      "description": "Остановить службу.",
+      "platform": "termux",
+      "category": "services"
+    },
+    {
+      "command": "sv status <служба>",
+      "description": "Показать состояние службы.",
+      "platform": "termux",
+      "category": "services"
+    },
+    {
+      "command": "sv-enable <служба>",
+      "description": "Включить автозапуск службы и запустить её.",
+      "platform": "termux",
+      "category": "services",
+      "examples": [
+        {
+          "command": "sv-enable sshd",
+          "description": "Включить автозапуск SSH-сервера при старте Termux."
+        }
+      ]
+    },
+    {
+      "command": "sv-disable <служба>",
+      "description": "Выключить автозапуск службы.",
+      "platform": "termux",
+      "category": "services"
+    },
+    {
+      "command": "pkg install openssh",
+      "description": "Установить клиент и сервер OpenSSH в Termux.",
+      "platform": "termux",
+      "category": "remote"
+    },
+    {
+      "command": "sshd",
+      "description": "Запустить SSH-сервер Termux. По умолчанию он слушает порт 8022.",
+      "platform": "termux",
+      "category": "remote",
+      "examples": [
+        {
+          "command": "sshd -p 8022",
+          "description": "Запустить SSH-сервер явно на порту 8022."
+        }
+      ]
+    },
+    {
+      "command": "pkill sshd",
+      "description": "Остановить SSH-сервер.",
+      "platform": "termux",
+      "category": "remote"
+    },
+    {
+      "command": "ssh -p 8022 <пользователь>@<телефон>",
+      "description": "Подключиться с компьютера к SSH-серверу Termux на телефоне (одна сеть Wi-Fi).",
+      "platform": "termux",
+      "category": "remote"
+    },
+    {
+      "command": "whoami",
+      "description": "Имя текущего пользователя Termux (вида u0_a123); оно нужно для входа по SSH.",
+      "platform": "termux",
+      "category": "remote"
+    },
+    {
+      "command": "passwd",
+      "description": "Задать пароль пользователя Termux — он нужен для входа по SSH по паролю.",
+      "platform": "termux",
+      "category": "users"
+    },
+    {
+      "command": "mkdir -p ~/.termux/boot",
+      "description": "Создать папку, скрипты из которой выполняет дополнение Termux:Boot при загрузке устройства. Требуется приложение Termux:Boot.",
+      "platform": "termux",
+      "category": "boot",
+      "examples": [
+        {
+          "command": "ls ~/.termux/boot",
+          "description": "Посмотреть скрипты, которые Termux:Boot выполнит при загрузке."
+        }
+      ]
+    },
+    {
+      "command": "nano ~/.termux/boot/start-sshd",
+      "description": "Создать скрипт автозапуска при загрузке (например, termux-wake-lock и sshd); сделать его исполняемым через chmod +x. Требуется приложение Termux:Boot.",
+      "platform": "termux",
+      "category": "boot"
+    },
+    {
+      "command": "pkg install termux-x11-nightly",
+      "description": "Установить пакет-компаньон Termux:X11 из x11-repo. Требуется приложение Termux:X11 (APK с GitHub-релизов termux-x11).",
+      "platform": "termux",
+      "category": "system",
+      "examples": [
+        {
+          "command": "pkg install x11-repo && pkg install termux-x11-nightly xfce",
+          "description": "Подключить x11-repo и поставить Termux:X11 вместе с рабочим столом XFCE."
+        }
+      ]
+    },
+    {
+      "command": "termux-x11 :1 -xstartup \"dbus-launch --exit-with-session xfce4-session\"",
+      "description": "Запустить X-сервер Termux:X11 на дисплее :1 и рабочий стол XFCE. Требуется приложение Termux:X11.",
+      "platform": "termux",
+      "category": "system"
+    },
+    {
+      "command": "export DISPLAY=:1",
+      "description": "Направить графические программы на X-сервер Termux:X11. Требуется приложение Termux:X11.",
+      "platform": "termux",
+      "category": "system"
     }
   ]
 }

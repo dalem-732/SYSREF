@@ -59,6 +59,12 @@ enum class Platform(
         "файлы, systemd, сеть, LVM, git, Kubernetes, nginx, SELinux",
         listOf("linux", "линукс", "gnu"),
     ),
+    TERMUX(
+        "termux",
+        "Termux (Android)",
+        "pkg, хранилище, Termux:API, proot-distro, sshd",
+        listOf("termux", "термукс", "android", "андроид"),
+    ),
     CMD(
         "cmd",
         "Windows cmd",
@@ -147,6 +153,7 @@ enum class SearchFilter(val id: String, val label: String) {
     RHEL("rhel", "rhel"),
     SUSE("suse", "suse"),
     ARCH("arch", "arch"),
+    TERMUX("termux", "termux"),
     CMD("cmd", "cmd"),
     PS("ps", "ps"),
     ;
