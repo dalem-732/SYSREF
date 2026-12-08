@@ -1,0 +1,33 @@
+# Recipe for the first release whose GitHub Release carries the project-signed
+# fdroid APK (sysref-v<version>-fdroid.apk.bin, see .github/workflows/release.yml).
+# Replace <VERSION>, <CODE>, <FULL-COMMIT-HASH> and delete this comment block
+# before submitting. Reproducible builds cannot be enabled after inclusion.
+Categories:
+  - Development
+  - System
+License: MIT
+AuthorName: Antiokh Lebedev
+SourceCode: https://github.com/dalem-732/SYSREF
+IssueTracker: https://github.com/dalem-732/SYSREF/issues
+Changelog: https://github.com/dalem-732/SYSREF/releases
+
+AutoName: SYSREF
+
+RepoType: git
+Repo: https://github.com/dalem-732/SYSREF.git
+Binaries: https://github.com/dalem-732/SYSREF/releases/download/v%v/sysref-v%v-fdroid.apk.bin
+
+Builds:
+  - versionName: <VERSION>
+    versionCode: <CODE>
+    commit: <FULL-COMMIT-HASH>
+    subdir: app
+    gradle:
+      - fdroid
+
+AllowedAPKSigningKeys: 4b46f42df07f4b42adc14186b5a87a660c116e8b8f9368607ca33722920a7a29
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: <VERSION>
+CurrentVersionCode: <CODE>
