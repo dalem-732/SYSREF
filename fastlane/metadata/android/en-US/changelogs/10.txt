@@ -1,0 +1,1 @@
+Termux (Android): 77 new commands covering pkg, device storage, Termux:API, proot-distro, runit services, the SSH server (port 8022), Termux:Boot and Termux:X11. A separate Termux platform on the main screen and in the search filter. 2079 commands in total.

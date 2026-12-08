@@ -59,6 +59,8 @@
     <string name="platform_cmd_blurb">cmd, netsh, wmic, bcdedit</string>
     <string name="platform_ps_title">PowerShell</string>
     <string name="platform_ps_blurb">administration, AD, DNS, DHCP</string>
+    <string name="platform_termux_title">Termux (Android)</string>
+    <string name="platform_termux_blurb">pkg, storage, Termux:API, proot-distro, sshd</string>
     <string name="category_packages">Packages</string>
     <string name="category_services">Services</string>
     <string name="category_firewall">Firewall</string>

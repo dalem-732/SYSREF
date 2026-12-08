@@ -47,6 +47,8 @@ import com.sysref.commands.resources.platform_rhel_blurb
 import com.sysref.commands.resources.platform_rhel_title
 import com.sysref.commands.resources.platform_suse_blurb
 import com.sysref.commands.resources.platform_suse_title
+import com.sysref.commands.resources.platform_termux_blurb
+import com.sysref.commands.resources.platform_termux_title
 import org.jetbrains.compose.resources.StringResource
 
 internal val Platform.titleRes: StringResource
@@ -56,6 +58,7 @@ internal val Platform.titleRes: StringResource
         Platform.SUSE -> Res.string.platform_suse_title
         Platform.ARCH -> Res.string.platform_arch_title
         Platform.LINUX -> Res.string.platform_linux_title
+        Platform.TERMUX -> Res.string.platform_termux_title
         Platform.CMD -> Res.string.platform_cmd_title
         Platform.PS -> Res.string.platform_ps_title
     }
@@ -67,6 +70,7 @@ internal val Platform.blurbRes: StringResource
         Platform.SUSE -> Res.string.platform_suse_blurb
         Platform.ARCH -> Res.string.platform_arch_blurb
         Platform.LINUX -> Res.string.platform_linux_blurb
+        Platform.TERMUX -> Res.string.platform_termux_blurb
         Platform.CMD -> Res.string.platform_cmd_blurb
         Platform.PS -> Res.string.platform_ps_blurb
     }

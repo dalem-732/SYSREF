@@ -632,4 +632,90 @@ EXAMPLES = {
     ("ps", "Invoke-Command -ComputerName <компьютер> -ScriptBlock { hostname }"): [
         ("Invoke-Command -ComputerName PC-042,PC-043 -ScriptBlock { Get-Service Spooler }", "Выполнить команду на двух компьютерах через WinRM."),
     ],
+
+    # ---------- Termux (Android) ----------
+    ("termux", "pkg install <пакет>"): [
+        ("pkg install git python nodejs", "Поставить git, Python и Node.js одной командой."),
+        ("pkg install openssh termux-services", "Поставить SSH-сервер и управление службами через runit."),
+    ],
+    ("termux", "pkg search <строка>"): [
+        ("pkg search termux-api", "Найти пакет с командами Termux:API."),
+    ],
+    ("termux", "termux-setup-storage"): [
+        ("ls -l ~/storage", "Проверить, что ссылки на память устройства созданы."),
+    ],
+    ("termux", "termux-clipboard-set <текст>"): [
+        ("echo 'текст' | termux-clipboard-set", "Записать в буфер обмена текст из stdin."),
+        ("termux-clipboard-get", "Прочитать текст из буфера обмена."),
+    ],
+    ("termux", "termux-notification --title <заголовок> --content <текст>"): [
+        ("termux-notification --title 'Готово' --content 'Сборка завершена' --sound", "Уведомление со звуком."),
+        ("termux-notification --id backup --title 'Бэкап' --ongoing", "Закреплённое уведомление с id: повторный вызов с тем же id заменит его."),
+    ],
+    ("termux", "termux-toast <текст>"): [
+        ("termux-toast -g bottom -s 'Сохранено'", "Короткое сообщение внизу экрана."),
+    ],
+    ("termux", "termux-location"): [
+        ("termux-location -p network -r last", "Последнее известное местоположение по сети."),
+    ],
+    ("termux", "termux-sms-list"): [
+        ("termux-sms-list -l 5", "Последние 5 SMS (лимит сообщений)."),
+        ("termux-sms-list -c", "Список SMS-переписок вместо отдельных сообщений."),
+    ],
+    ("termux", "termux-camera-photo <файл.jpg>"): [
+        ("termux-camera-photo -c 1 ~/storage/dcim/photo.jpg", "Снимок камерой с id 1 в папку камеры устройства."),
+    ],
+    ("termux", "termux-vibrate"): [
+        ("termux-vibrate -d 500 -f", "Вибрация на полсекунды даже в беззвучном режиме."),
+    ],
+    ("termux", "termux-share <файл>"): [
+        ("echo 'привет' | termux-share -a send", "Поделиться текстом из stdin через действие «отправить»."),
+    ],
+    ("termux", "termux-dialog <виджет>"): [
+        ("termux-dialog confirm -t 'Продолжить?'", "Диалог подтверждения; ответ приходит в JSON."),
+        ("termux-dialog radio -v 'a,b,c' -t 'Выбор'", "Выбор одного значения переключателями."),
+    ],
+    ("termux", "termux-tts-speak <текст>"): [
+        ("termux-tts-speak -l ru 'Сервер запущен'", "Озвучить текст по-русски."),
+    ],
+    ("termux", "termux-volume"): [
+        ("termux-volume music 5", "Выставить громкость музыки на 5."),
+    ],
+    ("termux", "termux-job-scheduler --script <скрипт>"): [
+        ("termux-job-scheduler --script ~/bin/sync.sh --job-id 1 --period-ms 900000 --persisted true", "Запускать скрипт примерно раз в 15 минут, в том числе после перезагрузки."),
+        ("termux-job-scheduler --pending", "Список запланированных задач."),
+        ("termux-job-scheduler --cancel --job-id 1", "Отменить задачу с id 1."),
+    ],
+    ("termux", "termux-info"): [
+        ("termux-info --no-set-clipboard", "Вывести сведения, не копируя их в буфер обмена."),
+    ],
+    ("termux", "termux-backup <файл.tar.gz>"): [
+        ("termux-backup ~/storage/downloads/termux-prefix.tar.gz", "Сохранить $PREFIX в папку загрузок, чтобы архив пережил удаление Termux."),
+    ],
+    ("termux", "proot-distro install <образ>"): [
+        ("proot-distro install ubuntu:24.04", "Установить Ubuntu 24.04 из Docker Hub."),
+    ],
+    ("termux", "proot-distro login <контейнер>"): [
+        ("proot-distro login ubuntu --user myuser", "Войти в контейнер от имени пользователя myuser."),
+        ("proot-distro login ubuntu -- /bin/uname -a", "Выполнить одну команду в контейнере и выйти."),
+    ],
+    ("termux", "sv up <служба>"): [
+        ("sv up sshd", "Запустить SSH-сервер через runit."),
+        ("sv status sshd", "Проверить, работает ли SSH-сервер."),
+    ],
+    ("termux", "sv-enable <служба>"): [
+        ("sv-enable sshd", "Включить автозапуск SSH-сервера при старте Termux."),
+    ],
+    ("termux", "sshd"): [
+        ("sshd -p 8022", "Запустить SSH-сервер явно на порту 8022."),
+    ],
+    ("termux", "nano ~/.termux/termux.properties"): [
+        ("extra-keys = [['ESC','/','-','HOME','UP','END','PGUP'], ['TAB','CTRL','ALT','LEFT','DOWN','RIGHT','PGDN']]", "Строка в termux.properties: два ряда дополнительных клавиш."),
+    ],
+    ("termux", "mkdir -p ~/.termux/boot"): [
+        ("ls ~/.termux/boot", "Посмотреть скрипты, которые Termux:Boot выполнит при загрузке."),
+    ],
+    ("termux", "pkg install termux-x11-nightly"): [
+        ("pkg install x11-repo && pkg install termux-x11-nightly xfce", "Подключить x11-repo и поставить Termux:X11 вместе с рабочим столом XFCE."),
+    ],
 }

@@ -7,6 +7,7 @@ from pathlib import Path
 
 from entries_linux import register as register_linux
 from entries_windows import register as register_windows
+from entries_termux import register as register_termux
 from entries_v15 import DANGEROUS_V15
 from entries_v15 import register as register_v15
 from examples import DANGER as EXAMPLE_DANGER
@@ -15,7 +16,7 @@ from examples import EXAMPLES
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "shared" / "src" / "commonMain" / "composeResources" / "files" / "commands.json"
 
-PLATFORMS = {"debian", "rhel", "suse", "arch", "linux", "cmd", "ps"}
+PLATFORMS = {"debian", "rhel", "suse", "arch", "linux", "termux", "cmd", "ps"}
 DISTROS = {"debian", "rhel", "suse", "arch"}
 CATEGORIES = {
     "packages",
@@ -88,6 +89,13 @@ DANGEROUS = {
 
 DANGEROUS |= DANGEROUS_V15
 
+DANGEROUS |= {
+    ("termux", "termux-reset"),
+    ("termux", "termux-restore <файл.tar.gz>"),
+    ("termux", "proot-distro remove <контейнер>"),
+    ("termux", "proot-distro reset <контейнер>"),
+}
+
 # Placeholders the user fills in before copying: <name>. The app (Placeholders.kt) uses the same rule:
 # a letter first, then letters, digits, "_", ".", "-", "\\" or spaces, not ending with a space.
 PLACEHOLDER = re.compile(r"<([^\W\d_](?:[\w.\\ -]*[\w.\\-])?)>")
@@ -126,6 +134,7 @@ def build():
     register_linux(add, many)
     register_windows(add, many)
     register_v15(add, many)
+    register_termux(add, many)
 
     linux_commands = {item["command"] for item in entries if item["platform"] == "linux"}
     result = []
