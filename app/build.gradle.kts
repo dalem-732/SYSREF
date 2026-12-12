@@ -27,8 +27,8 @@ android {
         applicationId = "com.sysref.commands"
         minSdk = 24
         targetSdk = 36
-        versionCode = 12
-        versionName = "1.8.2"
+        versionCode = 13
+        versionName = "1.9.0"
     }
 
     if (releaseKeystore != null) {
@@ -49,6 +49,12 @@ android {
                 signingConfig = signingConfigs.getByName("release")
             }
         }
+    }
+
+    // F-Droid: no Google-encrypted dependency metadata blob in the APK, keeps the build reproducible.
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
     }
 
     compileOptions {
