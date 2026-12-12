@@ -1,0 +1,50 @@
+name: Bug report / Ошибка
+description: Something does not work as expected. Что-то работает не так.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Write in English or Russian. Пишите на русском или английском.
+  - type: input
+    id: version
+    attributes:
+      label: Version / Версия
+      description: Shown in the header and in the update prompt, e.g. 1.9.0. Например, 1.9.0.
+    validations:
+      required: true
+  - type: dropdown
+    id: build
+    attributes:
+      label: Build / Сборка
+      options:
+        - Android, GitHub Releases
+        - Android, F-Droid
+        - Windows (MSI)
+        - Linux (DEB/RPM/tar.gz)
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Device and OS / Устройство и ОС
+      placeholder: Pixel 7, Android 15 / Ubuntu 24.04 / Windows 11
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / Как повторить
+      placeholder: |
+        1. Open search
+        2. Type ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual result / Что ожидали и что получили
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots, logs / Снимки экрана, логи

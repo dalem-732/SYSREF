@@ -6,6 +6,7 @@ import com.sysref.commands.platformOrNull
 enum class Screen(val id: String) {
     BROWSE("browse"),
     SEARCH("search"),
+    SETTINGS("settings"),
     ;
 
     companion object {

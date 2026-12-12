@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_label">Поиск SYSREF</string>
+    <string name="widget_description">Поиск по справочнику команд прямо с главного экрана</string>
+    <string name="widget_hint">поиск команд_</string>
+    <string name="widget_search_description">Искать команды в SYSREF</string>
+    <string name="widget_favorites_description">Избранное SYSREF</string>
+</resources>

@@ -21,6 +21,38 @@ class DesktopTest {
     }
 
     @Test
+    fun bundledDatabaseHasEnglishDescriptions() {
+        val commands = parseCommands(File("src/commonMain/composeResources/files/commands.json").readText())
+        val cyrillic = Regex("[А-Яа-яЁё]")
+        // Placeholders stay as in the command; quoted names are real Russian Windows names.
+        val placeholderOrQuote = Regex("""<[^>]+>|"[^"]*"""")
+        commands.forEach { entry ->
+            assertTrue(entry.descriptionEn.isNotBlank(), "no English description: ${entry.id}")
+            assertTrue(entry.description(english = false) == entry.description, entry.id)
+            entry.examples.forEach { example ->
+                assertTrue(example.descriptionEn.isNotBlank(), "no English description for example ${example.command}")
+                assertTrue(!cyrillic.containsMatchIn(example.descriptionEn.replace(placeholderOrQuote, "")), example.command)
+            }
+        }
+        val apt = commands.first { it.command == "apt update" }
+        assertEquals("Update package lists from configured repositories.", apt.description(english = true))
+    }
+
+    @Test
+    fun settingsFileRoundTripAndBrokenFile() {
+        val dir = Files.createTempDirectory("sysref").toFile()
+        val storage = FileSettingsStorage(dir)
+        assertEquals(AppSettings(), storage.load())
+        storage.save(AppSettings(ThemeMode.LIGHT, AppLanguage.EN))
+        assertEquals(AppSettings(ThemeMode.LIGHT, AppLanguage.EN), FileSettingsStorage(dir).load())
+        File(dir, "settings.json").writeText("{ not json")
+        assertEquals(AppSettings(), FileSettingsStorage(dir).load())
+        File(dir, "settings.json").writeText("""{"theme":"system","extra":1}""")
+        assertEquals(AppSettings(ThemeMode.SYSTEM, AppLanguage.SYSTEM), FileSettingsStorage(dir).load())
+        dir.deleteRecursively()
+    }
+
+    @Test
     fun fileStorageRoundTrip() {
         val dir = Files.createTempDirectory("sysref").toFile()
         val file = File(dir, "nested/favorites.json")

@@ -15,6 +15,8 @@ from examples import EXAMPLES
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "shared" / "src" / "commonMain" / "composeResources" / "files" / "commands.json"
+# English descriptions: Russian description -> English text. Shown when the UI language is English.
+TRANSLATIONS = Path(__file__).resolve().parent / "translations_en.json"
 
 PLATFORMS = {"debian", "rhel", "suse", "arch", "linux", "termux", "cmd", "ps"}
 DISTROS = {"debian", "rhel", "suse", "arch"}
@@ -216,8 +218,46 @@ def attach_examples(result):
         item["examples"] = out
 
 
+def load_translations():
+    if not TRANSLATIONS.is_file():
+        raise SystemExit(f"missing {TRANSLATIONS.name}")
+    return json.loads(TRANSLATIONS.read_text(encoding="utf-8"))
+
+
+def attach_translations(commands):
+    """Adds description_en to every command and example. Every Russian text must have one."""
+    translations = load_translations()
+    used = set()
+    missing = []
+
+    def english(text):
+        value = translations.get(text, "").strip()
+        if not value:
+            missing.append(text)
+            return ""
+        if re.search("[А-Яа-яЁё]", PLACEHOLDER.sub("", value).replace("Пользователи удаленного рабочего стола", "")):
+            raise SystemExit(f"Cyrillic left in English description: {value!r}")
+        if "\n" in value:
+            raise SystemExit(f"line break in English description: {value!r}")
+        used.add(text)
+        return value
+
+    for item in commands:
+        item["description_en"] = english(item["description"])
+        for example in item.get("examples", []):
+            example["description_en"] = english(example["description"])
+    if missing:
+        raise SystemExit(
+            f"{len(missing)} descriptions have no English translation in {TRANSLATIONS.name}, e.g. {missing[0]!r}"
+        )
+    unused = sorted(set(translations) - used)
+    if unused:
+        raise SystemExit(f"{len(unused)} unused entries in {TRANSLATIONS.name}, e.g. {unused[0]!r}")
+
+
 def main():
     commands = build()
+    attach_translations(commands)
     text = json.dumps({"version": 1, "commands": commands}, ensure_ascii=False, indent=2) + "\n"
     if "--check" in sys.argv[1:]:
         current = OUT.read_text(encoding="utf-8") if OUT.is_file() else ""

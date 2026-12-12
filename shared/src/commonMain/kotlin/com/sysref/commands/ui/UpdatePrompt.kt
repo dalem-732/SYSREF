@@ -177,7 +177,7 @@ internal fun UpdateDialog(updater: AppUpdater, release: ReleaseInfo, onClose: ()
 private fun UpdateKey(label: String, primary: Boolean, onClick: () -> Unit) {
     Text(
         text = label,
-        color = if (primary) Color.Black else Phosphor,
+        color = if (primary) OnAmber else Phosphor,
         fontFamily = Mono,
         fontWeight = FontWeight.Bold,
         fontSize = 13.sp,

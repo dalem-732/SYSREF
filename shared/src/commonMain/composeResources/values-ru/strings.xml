@@ -10,7 +10,7 @@
     <string name="hint_section">// раздел</string>
     <string name="hint_tap_to_copy">// нажмите на команду — она попадёт в буфер</string>
     <string name="favorites_empty">избранное пока пусто\n\nнажмите ☆ справа от команды,\nчтобы она появилась здесь</string>
-    <string name="search_intro">введите фрагмент команды\nили слово на русском\n\nпримеры:  journalctl\n          файрвол\n          robocopy</string>
+    <string name="search_intro">введите фрагмент команды\nили слово на русском или английском\n\nпримеры:  journalctl\n          файрвол\n          robocopy</string>
     <string name="favorites_none_for_platform">в избранном нет команд\nдля этой платформы\n\nвыберите чип «все»</string>
     <string name="favorites_no_matches">в избранном нет совпадений\n\nснимите фильтр ★ избранное,\nчтобы искать по всей базе</string>
     <string name="no_matches">нет совпадений</string>
@@ -106,6 +106,17 @@
     <string name="update_latest">Установлена последняя версия (v%1$s).</string>
     <string name="update_latest_unknown">Более новой версии не найдено.</string>
     <string name="update_check_failed">Не удалось проверить обновления: %1$s. Возможно, GitHub недоступен.</string>
+    <string name="mode_settings">Настройки</string>
+    <string name="settings_title">// настройки</string>
+    <string name="settings_theme">тема</string>
+    <string name="theme_system">как в системе</string>
+    <string name="theme_light">светлая</string>
+    <string name="theme_dark">тёмная</string>
+    <string name="settings_language">язык</string>
+    <string name="language_system">как в системе</string>
+    <string name="language_ru">Русский</string>
+    <string name="language_en">English</string>
+    <string name="settings_language_hint">// описания команд переключаются вместе с языком интерфейса</string>
     <plurals name="db_count">
         <item quantity="one">база: %1$d команда</item>
         <item quantity="few">база: %1$d команды</item>

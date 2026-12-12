@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Releases / Релизы
+    url: https://github.com/dalem-732/SYSREF/releases
+    about: Download the latest APK or desktop package. Скачать последнюю версию.
