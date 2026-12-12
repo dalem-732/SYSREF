@@ -1,0 +1,24 @@
+name: Feature request / Предложение
+description: An idea for the app. Идея для приложения.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What do you want to do? / Что хотите сделать?
+      description: The task, not the solution. Задача, а не решение.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal / Предложение
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where / Где
+      multiple: true
+      options:
+        - Android
+        - Windows
+        - Linux

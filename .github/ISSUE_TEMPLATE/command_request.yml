@@ -1,0 +1,44 @@
+name: Command / Команда
+description: Add a command, fix a description or a translation. Добавить команду, исправить описание или перевод.
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What / Что сделать
+      options:
+        - New command / Новая команда
+        - Wrong description or flags / Неверное описание или флаги
+        - English translation / Английский перевод
+        - Dangerous command not marked / Опасная команда без метки
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform / Платформа
+      options:
+        - Linux (common / общие)
+        - Debian/Ubuntu
+        - RHEL/Fedora
+        - openSUSE
+        - Arch
+        - Termux
+        - Windows cmd
+        - PowerShell
+    validations:
+      required: true
+  - type: input
+    id: command
+    attributes:
+      label: Command / Команда
+      description: Parameters in angle brackets. Параметры в угловых скобках.
+      placeholder: ss -tulpn | grep <порт>
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description / Описание
+      description: The suggested text (Russian, English or both) and a source if you have one. Предлагаемый текст и источник, если есть.
+    validations:
+      required: true
