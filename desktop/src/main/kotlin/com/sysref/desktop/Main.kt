@@ -16,6 +16,7 @@ import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import com.sysref.commands.FileFavoritesStorage
 import com.sysref.commands.FileHistoryStorage
+import com.sysref.commands.FileSettingsStorage
 import com.sysref.commands.ui.AppShortcut
 import com.sysref.commands.ui.SysRefRoot
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -39,6 +40,7 @@ fun main(args: Array<String>) {
         val shortcuts = remember { MutableSharedFlow<AppShortcut>(extraBufferCapacity = 8) }
         val storage = remember { FileFavoritesStorage() }
         val history = remember { FileHistoryStorage() }
+        val settings = remember { FileSettingsStorage() }
         val updater = remember { DesktopUpdater() }
         val icon = remember {
             val stream = Thread.currentThread().contextClassLoader.getResourceAsStream("sysref-icon.png")
@@ -71,6 +73,7 @@ fun main(args: Array<String>) {
                 initialFavoritesOnly = launch.favoritesOnly,
                 shortcuts = shortcuts,
                 updater = updater,
+                settingsStorage = settings,
             )
         }
     }

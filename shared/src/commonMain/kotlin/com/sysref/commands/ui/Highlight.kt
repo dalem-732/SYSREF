@@ -19,7 +19,10 @@ internal fun rememberHighlight(
     base: Color,
     hit: Color,
     placeholder: Color? = null,
-): AnnotatedString = remember(text, query, base, hit, placeholder) { highlight(text, query, base, hit, placeholder) }
+): AnnotatedString {
+    val onHit = OnAmber
+    return remember(text, query, base, hit, placeholder, onHit) { highlight(text, query, base, hit, placeholder, onHit) }
+}
 
 /** Query matches get [hit] as background; with [placeholder] set, `<name>` parameters are tinted too. */
 internal fun highlight(
@@ -28,6 +31,7 @@ internal fun highlight(
     base: Color,
     hit: Color,
     placeholder: Color? = null,
+    hitText: Color = Color.Black,
 ): AnnotatedString = buildAnnotatedString {
     val hits = mutableListOf<IntRange>()
     val needle = foldRu(query.trim())
@@ -45,7 +49,7 @@ internal fun highlight(
     val cuts = (listOf(0, text.length) + (hits + params).flatMap { listOf(it.first, it.last + 1) }).distinct().sorted()
     cuts.zipWithNext().forEach { (start, end) ->
         val style = when {
-            hits.any { start in it } -> SpanStyle(color = Color.Black, background = hit, fontWeight = FontWeight.Bold)
+            hits.any { start in it } -> SpanStyle(color = hitText, background = hit, fontWeight = FontWeight.Bold)
             placeholder != null && params.any { start in it } -> SpanStyle(color = placeholder)
             else -> SpanStyle(color = base)
         }

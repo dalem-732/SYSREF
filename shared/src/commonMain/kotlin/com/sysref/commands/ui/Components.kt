@@ -50,6 +50,7 @@ import com.sysref.commands.resources.examples_show
 import com.sysref.commands.resources.meta
 import com.sysref.commands.resources.mode_browse
 import com.sysref.commands.resources.mode_search
+import com.sysref.commands.resources.mode_settings
 import com.sysref.commands.resources.star_add
 import com.sysref.commands.resources.star_remove
 import com.sysref.commands.resources.star_state_off
@@ -89,13 +90,15 @@ internal fun ModeSwitch(screen: Screen, onScreen: (Screen) -> Unit) {
     ) {
         ModeKey(stringResource(Res.string.mode_browse), screen == Screen.BROWSE) { onScreen(Screen.BROWSE) }
         ModeKey(stringResource(Res.string.mode_search), screen == Screen.SEARCH) { onScreen(Screen.SEARCH) }
+        Spacer(Modifier.weight(1f))
+        ModeKey("≡", screen == Screen.SETTINGS, description = stringResource(Res.string.mode_settings)) { onScreen(Screen.SETTINGS) }
     }
 }
 
 @Composable
-private fun ModeKey(label: String, selected: Boolean, onClick: () -> Unit) {
+private fun ModeKey(label: String, selected: Boolean, description: String? = null, onClick: () -> Unit) {
     val bg = if (selected) Amber else Color.Transparent
-    val fg = if (selected) Color.Black else Phosphor
+    val fg = if (selected) OnAmber else Phosphor
     Text(
         text = "[ $label ]",
         color = fg,
@@ -106,6 +109,7 @@ private fun ModeKey(label: String, selected: Boolean, onClick: () -> Unit) {
             .background(bg)
             .border(1.dp, if (selected) Amber else PhosphorDim)
             .clickable(onClick = onClick)
+            .then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier)
             .padding(horizontal = 12.dp, vertical = 12.dp),
     )
 }
@@ -201,7 +205,7 @@ private fun ExampleRow(example: CommandExample, query: String, danger: Boolean, 
                 lineHeight = 18.sp,
             )
             Text(
-                text = example.description,
+                text = example.description(LocalEnglishDescriptions.current),
                 color = PhosphorMuted,
                 fontFamily = Mono,
                 fontSize = 12.sp,
@@ -259,7 +263,7 @@ private fun CommandText(
         )
         Spacer(Modifier.height(3.dp))
         Text(
-            text = rememberHighlight(entry.description, query, PhosphorSoft, Amber),
+            text = rememberHighlight(entry.description(LocalEnglishDescriptions.current), query, PhosphorSoft, Amber),
             fontFamily = Mono,
             fontSize = 13.sp,
             lineHeight = 18.sp,

@@ -28,11 +28,17 @@ import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
+import com.sysref.commands.AppSettings
 import com.sysref.commands.CommandEntry
 import com.sysref.commands.CommandExample
 import com.sysref.commands.FavoritesStorage
 import com.sysref.commands.HistoryStorage
 import com.sysref.commands.MemoryHistoryStorage
+import com.sysref.commands.MemorySettingsStorage
+import com.sysref.commands.SettingsStorage
+import com.sysref.commands.isEnglishUi
 import com.sysref.commands.SearchFilter
 import com.sysref.commands.addToHistory
 import com.sysref.commands.hasPlaceholders
@@ -56,6 +62,9 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 
+/** True when command descriptions should be shown in English (the UI language is English). */
+internal val LocalEnglishDescriptions = staticCompositionLocalOf { false }
+
 private sealed interface LoadState {
     data object Loading : LoadState
     data class Ready(val commands: List<CommandEntry>) : LoadState
@@ -74,7 +83,10 @@ fun SysRefRoot(
     initialFavoritesOnly: Boolean = false,
     shortcuts: Flow<AppShortcut> = emptyFlow(),
     updater: AppUpdater? = null,
+    settingsStorage: SettingsStorage = MemorySettingsStorage(),
+    initialFocusSearch: Boolean = false,
 ) {
+    var settings by remember { mutableStateOf(settingsStorage.load()) }
     val state by produceState<LoadState>(LoadState.Loading) {
         value = try {
             LoadState.Ready(loadCommands())
@@ -85,8 +97,11 @@ fun SysRefRoot(
     val target = remember(initialMode, initialPlatform, initialCategory) {
         launchTarget(initialMode, initialPlatform, initialCategory)
     }
-    SysRefTheme {
-        SysRefApp(
+    val english = isEnglishUi(settings.language, systemLanguage())
+    ProvideAppLocale(settings.language.tag) {
+        SysRefTheme(dark = isDarkTheme(settings.theme)) {
+            CompositionLocalProvider(LocalEnglishDescriptions provides english) {
+                SysRefApp(
             commands = (state as? LoadState.Ready)?.commands,
             loadError = (state as? LoadState.Failed)?.message,
             favoritesStorage = favoritesStorage,
@@ -99,8 +114,18 @@ fun SysRefRoot(
             initialFavoritesOnly = initialFavoritesOnly,
             shortcuts = shortcuts,
             updater = updater,
+            settings = settings,
+            onSettings = { updated ->
+                if (updated != settings) {
+                    settings = updated
+                    settingsStorage.save(updated)
+                }
+            },
+            initialFocusSearch = initialFocusSearch,
         )
-        UpdatePrompt(updater)
+                UpdatePrompt(updater)
+            }
+        }
     }
 }
 
@@ -118,6 +143,9 @@ fun SysRefApp(
     initialFavoritesOnly: Boolean = false,
     shortcuts: Flow<AppShortcut> = emptyFlow(),
     updater: AppUpdater? = null,
+    settings: AppSettings = AppSettings(),
+    onSettings: (AppSettings) -> Unit = {},
+    initialFocusSearch: Boolean = false,
 ) {
     var screen by rememberSaveable { mutableStateOf(initialScreen) }
     var platformId by rememberSaveable { mutableStateOf(initialPlatform) }
@@ -134,7 +162,8 @@ fun SysRefApp(
         if (migrated != loaded) favoritesStorage.save(migrated)
         mutableStateOf(migrated)
     }
-    var focusSearchTick by remember { mutableIntStateOf(0) }
+    // The home-screen widget opens search with the cursor already in the query field.
+    var focusSearchTick by remember { mutableIntStateOf(if (initialFocusSearch && initialScreen == Screen.SEARCH) 1 else 0) }
     var history by remember { mutableStateOf(historyStorage.loadQueries()) }
     var params by remember { mutableStateOf(historyStorage.loadParams()) }
     var pendingCopy by remember { mutableStateOf<CopyRequest?>(null) }
@@ -156,13 +185,13 @@ fun SysRefApp(
 
     fun goBack() {
         when {
-            screen == Screen.SEARCH -> screen = Screen.BROWSE
+            screen == Screen.SEARCH || screen == Screen.SETTINGS -> screen = Screen.BROWSE
             categoryId != null -> categoryId = null
             platformId != null -> platformId = null
         }
     }
 
-    SystemBackHandler(enabled = screen == Screen.SEARCH || platformId != null) { goBack() }
+    SystemBackHandler(enabled = screen != Screen.BROWSE || platformId != null) { goBack() }
 
     LaunchedEffect(shortcuts) {
         shortcuts.collect { shortcut ->
@@ -234,6 +263,7 @@ fun SysRefApp(
                 when {
                     loadError != null -> CenterNote(stringResource(Res.string.load_error, loadError))
                     commands == null -> CenterNote(stringResource(Res.string.loading))
+                    screen == Screen.SETTINGS -> SettingsPane(settings = settings, onSettings = onSettings)
                     screen == Screen.SEARCH -> SearchPane(
                         commands = commands,
                         query = query,

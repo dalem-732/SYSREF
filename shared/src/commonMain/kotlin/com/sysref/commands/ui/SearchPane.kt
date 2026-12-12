@@ -280,7 +280,7 @@ private fun FilterRow(
     ) {
         Text(
             text = stringResource(Res.string.chip_favorites),
-            color = if (favoritesOnly) Color.Black else Amber,
+            color = if (favoritesOnly) OnAmber else Amber,
             fontFamily = Mono,
             fontSize = 12.sp,
             modifier = Modifier
@@ -294,7 +294,7 @@ private fun FilterRow(
             val on = chip == selected
             Text(
                 text = chip.labelRes?.let { stringResource(it) } ?: chip.label,
-                color = if (on) Color.Black else PhosphorMuted,
+                color = if (on) OnAmber else PhosphorMuted,
                 fontFamily = Mono,
                 fontSize = 12.sp,
                 modifier = Modifier

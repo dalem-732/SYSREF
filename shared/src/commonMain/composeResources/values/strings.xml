@@ -10,7 +10,7 @@
     <string name="hint_section">// section</string>
     <string name="hint_tap_to_copy">// tap a command to copy it to the clipboard</string>
     <string name="favorites_empty">no favorites yet\n\ntap ☆ next to a command\nto add it here</string>
-    <string name="search_intro">type part of a command\nor a Russian word\n\nexamples:  journalctl\n           firewall\n           robocopy</string>
+    <string name="search_intro">type part of a command\nor a word in English or Russian\n\nexamples:  journalctl\n           firewall\n           robocopy</string>
     <string name="favorites_none_for_platform">no favorites\nfor this platform\n\nchoose the «all» chip</string>
     <string name="favorites_no_matches">no matches in favorites\n\nturn off the ★ favorites filter\nto search the whole database</string>
     <string name="no_matches">no matches</string>
@@ -106,6 +106,17 @@
     <string name="update_latest">You have the latest version (v%1$s).</string>
     <string name="update_latest_unknown">No newer version found.</string>
     <string name="update_check_failed">Could not check for updates: %1$s. GitHub may be unreachable.</string>
+    <string name="mode_settings">Settings</string>
+    <string name="settings_title">// settings</string>
+    <string name="settings_theme">theme</string>
+    <string name="theme_system">as in system</string>
+    <string name="theme_light">light</string>
+    <string name="theme_dark">dark</string>
+    <string name="settings_language">language</string>
+    <string name="language_system">as in system</string>
+    <string name="language_ru">Русский</string>
+    <string name="language_en">English</string>
+    <string name="settings_language_hint">// command descriptions follow the interface language</string>
     <plurals name="db_count">
         <item quantity="one">database: %1$d command</item>
         <item quantity="other">database: %1$d commands</item>
