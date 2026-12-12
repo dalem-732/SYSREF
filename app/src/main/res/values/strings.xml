@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">SYSREF</string>
+    <string name="app_name" translatable="false">SYSREF</string>
+    <string name="widget_label">SYSREF search</string>
+    <string name="widget_description">Search the command reference from the home screen</string>
+    <string name="widget_prompt" translatable="false">&gt; </string>
+    <string name="widget_star" translatable="false">★</string>
+    <string name="widget_hint">search commands_</string>
+    <string name="widget_search_description">Search SYSREF commands</string>
+    <string name="widget_favorites_description">SYSREF favorites</string>
 </resources>
