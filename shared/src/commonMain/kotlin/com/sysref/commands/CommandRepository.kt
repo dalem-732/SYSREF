@@ -3,6 +3,7 @@ package com.sysref.commands
 import com.sysref.commands.resources.Res
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import org.jetbrains.compose.resources.ExperimentalResourceApi
@@ -18,6 +19,7 @@ private data class CommandJson(
     val category: String,
     val danger: Boolean = false,
     val examples: List<ExampleJson> = emptyList(),
+    @SerialName("description_en") val descriptionEn: String = "",
 )
 
 @Serializable
@@ -25,6 +27,7 @@ private data class ExampleJson(
     val command: String,
     val description: String,
     val danger: Boolean = false,
+    @SerialName("description_en") val descriptionEn: String = "",
 )
 
 private val json = Json { ignoreUnknownKeys = true }
@@ -38,7 +41,8 @@ fun parseCommands(text: String): List<CommandEntry> =
             category = item.category,
             index = index,
             danger = item.danger,
-            examples = item.examples.map { CommandExample(it.command, it.description, it.danger) },
+            examples = item.examples.map { CommandExample(it.command, it.description, it.danger, it.descriptionEn) },
+            descriptionEn = item.descriptionEn,
         )
     }
 

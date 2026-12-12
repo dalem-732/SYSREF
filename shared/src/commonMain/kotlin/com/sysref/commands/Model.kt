@@ -5,7 +5,11 @@ data class CommandExample(
     val command: String,
     val description: String,
     val danger: Boolean = false,
-)
+    /** English description; empty in old databases, then the Russian one is shown. */
+    val descriptionEn: String = "",
+) {
+    fun description(english: Boolean): String = if (english && descriptionEn.isNotEmpty()) descriptionEn else description
+}
 
 data class CommandEntry(
     val command: String,
@@ -15,12 +19,18 @@ data class CommandEntry(
     val index: Int,
     val danger: Boolean = false,
     val examples: List<CommandExample> = emptyList(),
+    /** English description, shown when the UI language is English. Empty means "not translated". */
+    val descriptionEn: String = "",
 ) {
     val id: String = "$platform/$category/$command"
 
     internal val commandFolded: String = foldRu(command)
     internal val commandWords: List<String> = commandFolded.split(WHITESPACE)
     internal val descriptionFolded: String = foldRu(description)
+    internal val descriptionEnFolded: String = foldRu(descriptionEn)
+
+    /** The description in the UI language: English when asked and available, otherwise Russian. */
+    fun description(english: Boolean): String = if (english && descriptionEn.isNotEmpty()) descriptionEn else description
 }
 
 enum class Platform(
@@ -199,7 +209,8 @@ fun rankOf(entry: CommandEntry, queryFolded: String): Int {
     if (command.startsWith(queryFolded)) return 1
     if (entry.commandWords.any { it.startsWith(queryFolded) }) return 2
     if (command.contains(queryFolded)) return 3
-    if (entry.descriptionFolded.contains(queryFolded)) return 4
+    // Both languages are searched, whatever the UI language: "firewall" and "файрвол" both work.
+    if (entry.descriptionFolded.contains(queryFolded) || entry.descriptionEnFolded.contains(queryFolded)) return 4
     if (queryFolded.length >= 2) {
         if (categoryHay[entry.category].orEmpty().contains(queryFolded)) return 5
         if (platformHay[entry.platform].orEmpty().contains(queryFolded)) return 6
