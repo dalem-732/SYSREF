@@ -14,9 +14,9 @@ Repo: https://github.com/dalem-732/SYSREF.git
 Binaries: https://github.com/dalem-732/SYSREF/releases/download/v%v/sysref-v%v-fdroid.apk.bin
 
 Builds:
-  - versionName: 1.8.2
-    versionCode: 12
-    commit: 7521521a5ca8366c1672912dcc15c54fa93f42e7
+  - versionName: 1.9.0
+    versionCode: 13
+    commit: 43696db47e97db0ecba789cd21400c44281a1578
     subdir: app
     gradle:
       - fdroid
@@ -25,5 +25,5 @@ AllowedAPKSigningKeys: 4b46f42df07f4b42adc14186b5a87a660c116e8b8f9368607ca337229
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: 1.8.2
-CurrentVersionCode: 12
+CurrentVersion: 1.9.0
+CurrentVersionCode: 13
