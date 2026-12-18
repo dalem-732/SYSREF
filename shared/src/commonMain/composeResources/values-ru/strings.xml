@@ -135,4 +135,19 @@
         <item quantity="many">// ★ избранное: %1$d команд</item>
         <item quantity="other">// ★ избранное: %1$d команды</item>
     </plurals>
+    <string name="diag_section_title">// диагностика</string>
+    <string name="diag_os_all">все</string>
+    <string name="diag_os_linux">Linux</string>
+    <string name="diag_os_windows">Windows</string>
+    <string name="diag_os_android">Android</string>
+    <string name="diag_step_counter">шаг %1$d</string>
+    <string name="diag_back">&lt; назад</string>
+    <string name="diag_reset">сброс</string>
+    <string name="diag_mode_flat">все шаги</string>
+    <string name="diag_mode_tree">пошагово</string>
+    <string name="diag_copy">[ копировать ]</string>
+    <string name="diag_find_cmd">[ в справочник ]</string>
+    <string name="diag_done">✓ ветка диагностики завершена</string>
+    <string name="diag_no_for_os">нет сценариев для этой ОС — выберите «все»</string>
+    <string name="diag_more_scenarios">другие сценарии:</string>
 </resources>

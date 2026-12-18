@@ -1,0 +1,3447 @@
+{
+  "version": 1,
+  "scenarios": [
+    {
+      "id": "linux-no-internet",
+      "os": [
+        "linux"
+      ],
+      "title": {
+        "ru": "Нет интернета / пропала сеть (Linux)",
+        "en": "No internet / network down (Linux)"
+      },
+      "summary": {
+        "ru": "Пошаговая диагностика: пинг по IP, DNS, сетевой интерфейс и шлюз по умолчанию.",
+        "en": "Step-by-step check: IP ping, DNS resolution, network interface and default gateway."
+      },
+      "tags": [
+        "internet",
+        "network",
+        "ping",
+        "dns",
+        "linux"
+      ],
+      "triggers": [
+        "пропал интернет",
+        "нет интернета",
+        "нет сети",
+        "отвалился инет",
+        "не пингуется адрес",
+        "no internet",
+        "network down",
+        "lost connection"
+      ],
+      "startStepId": "ping_ip",
+      "steps": [
+        {
+          "id": "ping_ip",
+          "title": {
+            "ru": "Проверьте связь по IP",
+            "en": "Check connectivity by IP"
+          },
+          "instruction": {
+            "ru": "Отправьте 4 пакета на публичный IP, чтобы отделить проблемы маршрутизации от проблем с DNS.",
+            "en": "Send 4 packets to a public IP to separate routing issues from DNS issues."
+          },
+          "command": "ping -c 4 8.8.8.8",
+          "commandSearchQuery": "ping",
+          "question": {
+            "ru": "Пинг по IP 8.8.8.8 прошёл?",
+            "en": "Did ping to 8.8.8.8 succeed?"
+          },
+          "options": [
+            {
+              "label": {
+                "ru": "Да, пакеты идут",
+                "en": "Yes, replies received"
+              },
+              "nextStepId": "check_dns"
+            },
+            {
+              "label": {
+                "ru": "Нет, 100% потерь / unreachable",
+                "en": "No, 100% loss / unreachable"
+              },
+              "nextStepId": "check_iface"
+            }
+          ]
+        },
+        {
+          "id": "check_dns",
+          "title": {
+            "ru": "Проверьте разрешение имён (DNS)",
+            "en": "Check DNS resolution"
+          },
+          "instruction": {
+            "ru": "IP доступен, значит сеть работает — проверьте DNS-серверы и резолвинг домена.",
+            "en": "IP is reachable, so network works — inspect DNS servers and domain resolution."
+          },
+          "command": "resolvectl status",
+          "commandSearchQuery": "resolvectl",
+          "question": {
+            "ru": "DNS-серверы указаны и домен резолвится?",
+            "en": "Are DNS servers set and resolving?"
+          },
+          "options": [
+            {
+              "label": {
+                "ru": "Нет / пустой DNS",
+                "en": "No / empty DNS"
+              },
+              "nextStepId": "fix_dns"
+            },
+            {
+              "label": {
+                "ru": "DNS работает, но сайты не грузятся",
+                "en": "DNS works, sites still fail"
+              },
+              "nextStepId": "check_http"
+            }
+          ]
+        },
+        {
+          "id": "fix_dns",
+          "title": {
+            "ru": "Проверьте /etc/resolv.conf и systemd-resolved",
+            "en": "Check /etc/resolv.conf and systemd-resolved"
+          },
+          "instruction": {
+            "ru": "Перезапустите systemd-resolved или временно укажите 1.1.1.1 / 8.8.8.8 в настройках сети (nmcli / netplan).",
+            "en": "Restart systemd-resolved or temporarily configure 1.1.1.1 / 8.8.8.8 in nmcli / netplan."
+          },
+          "command": "sudo systemctl restart systemd-resolved",
+          "commandSearchQuery": "systemctl"
+        },
+        {
+          "id": "check_http",
+          "title": {
+            "ru": "Проверьте HTTP/TLS и прокси/VPN",
+            "en": "Check HTTP/TLS and proxy/VPN"
+          },
+          "instruction": {
+            "ru": "Проверьте прямой HTTPS-запрос и переменные окружения http_proxy/https_proxy или активный VPN.",
+            "en": "Test a direct HTTPS request and check http_proxy/https_proxy env vars or an active VPN tunnel."
+          },
+          "command": "curl -Iv https://example.com",
+          "commandSearchQuery": "curl"
+        },
+        {
+          "id": "check_iface",
+          "title": {
+            "ru": "Проверьте состояние интерфейсов и IP",
+            "en": "Check network interfaces and IP"
+          },
+          "instruction": {
+            "ru": "Убедитесь, что сетевой интерфейс в состоянии UP и получил IPv4-адрес.",
+            "en": "Verify the network interface is UP and has an IPv4 address assigned."
+          },
+          "command": "ip -br addr",
+          "commandSearchQuery": "ip",
+          "question": {
+            "ru": "У интерфейса есть IP-адрес и статус UP?",
+            "en": "Is the interface UP with an IP address?"
+          },
+          "options": [
+            {
+              "label": {
+                "ru": "Да, IP есть",
+                "en": "Yes, has IP"
+              },
+              "nextStepId": "check_route"
+            },
+            {
+              "label": {
+                "ru": "Нет IP или статус DOWN",
+                "en": "No IP or DOWN"
+              },
+              "nextStepId": "bring_up"
+            }
+          ]
+        },
+        {
+          "id": "check_route",
+          "title": {
+            "ru": "Проверьте шлюз по умолчанию",
+            "en": "Check default gateway route"
+          },
+          "instruction": {
+            "ru": "Посмотрите таблицу маршрутизации: есть ли строка default via <шлюз> и пингуется ли сам шлюз.",
+            "en": "Inspect the routing table for a 'default via <gateway>' entry and ping the gateway."
+          },
+          "command": "ip route show default",
+          "commandSearchQuery": "ip route"
+        },
+        {
+          "id": "bring_up",
+          "title": {
+            "ru": "Поднимите интерфейс и запросите DHCP",
+            "en": "Bring interface up and renew DHCP"
+          },
+          "instruction": {
+            "ru": "Включите соединение через NetworkManager или перезапустите сетевой менеджер.",
+            "en": "Bring the connection up via NetworkManager or restart the networking service."
+          },
+          "command": "nmcli device status",
+          "commandSearchQuery": "nmcli"
+        }
+      ]
+    },
+    {
+      "id": "linux-dns-not-resolving",
+      "os": [
+        "linux"
+      ],
+      "title": {
+        "ru": "Не работает DNS / не открываются сайты (Linux)",
+        "en": "DNS not resolving / sites won't open (Linux)"
+      },
+      "summary": {
+        "ru": "Проверка resolvectl, dig, /etc/resolv.conf и кэша systemd-resolved.",
+        "en": "Check resolvectl, dig, /etc/resolv.conf and systemd-resolved cache."
+      },
+      "tags": [
+        "dns",
+        "domain",
+        "internet",
+        "network",
+        "linux"
+      ],
+      "triggers": [
+        "не работает днс",
+        "не работает dns",
+        "не открываются сайты",
+        "не резолвится домен",
+        "dns not resolving",
+        "could not resolve host",
+        "temporary failure in name resolution"
+      ],
+      "startStepId": "test_dig",
+      "steps": [
+        {
+          "id": "test_dig",
+          "title": {
+            "ru": "Проверьте резолвинг через системный и внешний DNS",
+            "en": "Test system vs external DNS"
+          },
+          "instruction": {
+            "ru": "Сравните ответ системного резолвера и прямого запроса к 1.1.1.1.",
+            "en": "Compare the system resolver against a direct query to 1.1.1.1."
+          },
+          "command": "dig +short example.com && dig @1.1.1.1 +short example.com",
+          "commandSearchQuery": "dig",
+          "question": {
+            "ru": "Запрос к @1.1.1.1 вернул IP, а системный — нет?",
+            "en": "Did @1.1.1.1 return an IP while system DNS failed?"
+          },
+          "options": [
+            {
+              "label": {
+                "ru": "Да, @1.1.1.1 работает",
+                "en": "Yes, @1.1.1.1 works"
+              },
+              "nextStepId": "check_resolv"
+            },
+            {
+              "label": {
+                "ru": "Оба не отвечают",
+                "en": "Both timed out"
+              },
+              "nextStepId": "check_port53"
+            }
+          ]
+        },
+        {
+          "id": "check_resolv",
+          "title": {
+            "ru": "Проверьте /etc/resolv.conf и сбросьте кэш",
+            "en": "Inspect /etc/resolv.conf and flush cache"
+          },
+          "instruction": {
+            "ru": "Проверьте, куда указывает /etc/resolv.conf, и очистите кэш systemd-resolved.",
+            "en": "Verify where /etc/resolv.conf points and flush the systemd-resolved cache."
+          },
+          "command": "cat /etc/resolv.conf && sudo resolvectl flush-caches",
+          "commandSearchQuery": "resolvectl"
+        },
+        {
+          "id": "check_port53",
+          "title": {
+            "ru": "Порт 53 блокируется сетью, VPN или фаерволом",
+            "en": "Port 53 blocked by network, VPN or firewall"
+          },
+          "instruction": {
+            "ru": "Проверьте активные VPN-туннели и правила исходящего фаервола для UDP/TCP 53.",
+            "en": "Check active VPN tunnels and outbound firewall rules for UDP/TCP port 53."
+          },
+          "command": "ip route && sudo iptables -L OUTPUT -n -v",
+          "commandSearchQuery": "iptables"
+        }
+      ]
+    },
+    {
+      "id": "linux-port-in-use",
+      "os": [
+        "linux"
+      ],
+      "title": {
+        "ru": "Порт уже занят / Address already in use (Linux)",
+        "en": "Port already in use (Linux)"
+      },
+      "summary": {
+        "ru": "Находим процесс, слушающий нужный порт, и безопасно его останавливаем или перенастраиваем.",
+        "en": "Find which process holds the port and safely stop or reconfigure it."
+      },
+      "tags": [
+        "port",
+        "occupied",
+        "socket",
+        "network",
+        "process",
+        "linux"
+      ],
+      "triggers": [
+        "порт занят",
+        "address already in use",
+        "кто занимает порт",
+        "какой процесс на порту",
+        "port in use",
+        "port already in use",
+        "bind failed"
+      ],
+      "startStepId": "find_port",
+      "steps": [
+        {
+          "id": "find_port",
+          "title": {
+            "ru": "Найдите процесс, слушающий порт",
+            "en": "Find the listening process"
+          },
+          "instruction": {
+            "ru": "Выведите все слушающие TCP/UDP сокеты с именами процессов и PID (замените <порт> на номер, например 8080).",
+            "en": "List listening TCP/UDP sockets with process names and PIDs (replace <port>, e.g. 8080)."
+          },
+          "command": "sudo ss -tulpn | grep :<порт>",
+          "commandSearchQuery": "ss",
+          "question": {
+            "ru": "Нашёлся процесс с PID?",
+            "en": "Did ss show a process with a PID?"
+          },
+          "options": [
+            {
+              "label": {
+                "ru": "Да, виден PID и имя",
+                "en": "Yes, PID and name shown"
+              },
+              "nextStepId": "inspect_proc"
+            },
+            {
+              "label": {
+                "ru": "Пусто, но ошибка остаётся",
+                "en": "Empty, error persists"
+              },
+              "nextStepId": "check_timewait"
+            }
+          ]
+        },
+        {
+          "id": "inspect_proc",
+          "title": {
+            "ru": "Проверьте, не управляется ли процесс через systemd",
+            "en": "Check if managed by systemd"
+          },
+          "instruction": {
+            "ru": "Узнайте юнит процесса по PID — если это служба, останавливайте её через systemctl, иначе она перезапустится.",
+            "en": "Check the unit owning the PID — if it's a systemd service, stop it via systemctl or it will respawn."
+          },
+          "command": "systemctl status <PID>",
+          "commandSearchQuery": "systemctl",
+          "question": {
+            "ru": "Это служба systemd?",
+            "en": "Is it a systemd service?"
+          },
+          "options": [
+            {
+              "label": {
+                "ru": "Да, служба systemd",
+                "en": "Yes, systemd service"
+              },
+              "nextStepId": "stop_service"
+            },
+            {
+              "label": {
+                "ru": "Нет, обычный процесс",
+                "en": "No, standalone process"
+              },
+              "nextStepId": "kill_proc"
+            }
+          ]
+        },
+        {
+          "id": "stop_service",
+          "title": {
+            "ru": "Остановите службу через systemctl",
+            "en": "Stop the service via systemctl"
+          },
+          "instruction": {
+            "ru": "Остановите конфликтную службу и при необходимости уберите из автозагрузки.",
+            "en": "Stop the conflicting service and disable it if no longer needed."
+          },
+          "command": "sudo systemctl stop <служба>",
+          "commandSearchQuery": "systemctl",
+          "danger": true
+        },
+        {
+          "id": "kill_proc",
+          "title": {
+            "ru": "Завершите процесс по PID",
+            "en": "Terminate the process by PID"
+          },
+          "instruction": {
+            "ru": "Сначала отправьте SIGTERM (мягкое завершение), и только если процесс завис — SIGKILL (-9).",
+            "en": "Send SIGTERM first for graceful shutdown; use SIGKILL (-9) only if it hangs."
+          },
+          "command": "kill <PID>",
+          "commandSearchQuery": "kill",
+          "danger": true
+        },
+        {
+          "id": "check_timewait",
+          "title": {
+            "ru": "Проверьте сокеты в состоянии TIME-WAIT или Docker-прокси",
+            "en": "Check TIME-WAIT sockets or Docker proxy"
+          },
+          "instruction": {
+            "ru": "Сокет может висеть в TIME-WAIT или пробрасываться контейнером Docker.",
+            "en": "The socket might be in TIME-WAIT or bound by a Docker container."
+          },
+          "command": "sudo ss -tanp | grep :<порт> && docker ps",
+          "commandSearchQuery": "ss"
+        }
+      ]
+    },
+    {
+      "id": "linux-disk-full",
+      "os": [
+        "linux"
+      ],
+      "title": {
+        "ru": "Закончилось место на диске / No space left (Linux)",
+        "en": "Disk full / No space left on device (Linux)"
+      },
+      "summary": {
+        "ru": "Проверяем блоки и inodes, находим самые тяжёлые каталоги, логи и удалённые открытые файлы.",
+        "en": "Check disk blocks and inodes, locate largest directories, logs and deleted open files."
+      },
+      "tags": [
+        "disk",
+        "space",
+        "storage",
+        "inode",
+        "full",
+        "linux"
+      ],
+      "triggers": [
+        "закончилось место",
+        "нет места на диске",
+        "диск переполнен",
+        "no space left on device",
+        "disk full",
+        "мало места",
+        "кончились иноды"
+      ],
+      "startStepId": "check_df",
+      "steps": [
+        {
+          "id": "check_df",
+          "title": {
+            "ru": "Проверьте свободное место и inodes",
+            "en": "Check disk space and inodes"
+          },
+          "instruction": {
+            "ru": "Ошибка «No space left» бывает как при 100% заполнении места (df -h), так и при 100% inodes (df -i).",
+            "en": "'No space left' happens when either space (df -h) or inodes (df -i) reach 100%."
+          },
+          "command": "df -h && df -i",
+          "commandSearchQuery": "df",
+          "question": {
+            "ru": "Что заполнено на 100%?",
+            "en": "Which one is at 100%?"
+          },
+          "options": [
+            {
+              "label": {
+                "ru": "Заполнено место (Use% ~100%)",
+                "en": "Space is full (Use% ~100%)"
+              },
+              "nextStepId": "find_large"
+            },
+            {
+              "label": {
+                "ru": "Заполнены inodes (IUse% ~100%)",
+                "en": "Inodes are full (IUse% ~100%)"
+              },
+              "nextStepId": "find_inodes"
+            },
+            {
+              "label": {
+                "ru": "По df место есть, но запись падает",
+                "en": "df shows free space, writes still fail"
+              },
+              "nextStepId": "check_deleted"
+            }
+          ]
+        },
+        {
+          "id": "find_large",
+          "title": {
+            "ru": "Найдите самые большие каталоги",
+            "en": "Find largest directories"
+          },
+          "instruction": {
+            "ru": "Определите, какой каталог занимает больше всего места на корневом разделе.",
+            "en": "Find which top-level directories consume the most space."
+          },
+          "command": "sudo du -xhd 1 / | sort -hr | head -n 15",
+          "commandSearchQuery": "du",
+          "question": {
+            "ru": "Основной объём в /var/log или /var/lib/docker?",
+            "en": "Is /var/log or /var/lib/docker the main consumer?"
+          },
+          "options": [
+            {
+              "label": {
+                "ru": "Да, логи systemd / journal",
+                "en": "Yes, systemd journal logs"
+              },
+              "nextStepId": "vacuum_journal"
+            },
+            {
+              "label": {
+                "ru": "Да, Docker образы и кэш",
+                "en": "Yes, Docker images & cache"
+              },
+              "nextStepId": "prune_docker"
+            },
+            {
+              "label": {
+                "ru": "Другой каталог / файлы",
+                "en": "Other directory / files"
+              },
+              "nextStepId": "check_deleted"
+            }
+          ]
+        },
+        {
+          "id": "vacuum_journal",
+          "title": {
+            "ru": "Очистите старые журналы systemd",
+            "en": "Vacuum old systemd journal logs"
+          },
+          "instruction": {
+            "ru": "Ограничьте размер журнала systemd, например до 200 МБ.",
+            "en": "Shrink systemd journal logs to a safe cap such as 200M."
+          },
+          "command": "sudo journalctl --vacuum-size=200M",
+          "commandSearchQuery": "journalctl"
+        },
+        {
+          "id": "prune_docker",
+          "title": {
+            "ru": "Очистите неиспользуемый кэш Docker",
+            "en": "Prune unused Docker data"
+          },
+          "instruction": {
+            "ru": "Сначала проверьте объём (docker system df), затем удалите неиспользуемые образы и build cache.",
+            "en": "Inspect usage with docker system df, then prune unused images and build cache."
+          },
+          "command": "docker system df && docker system prune -f",
+          "commandSearchQuery": "docker",
+          "danger": true
+        },
+        {
+          "id": "find_inodes",
+          "title": {
+            "ru": "Найдите каталог с миллионами мелких файлов",
+            "en": "Find directory with millions of small files"
+          },
+          "instruction": {
+            "ru": "Подсчитайте количество файлов по каталогам (часто переполняется /var/spool, /tmp или кэш).",
+            "en": "Count files per directory (often /var/spool, /tmp, or app caches)."
+          },
+          "command": "sudo find / -xdev -printf '%h\\n' | sort | uniq -c | sort -nr | head -n 15",
+          "commandSearchQuery": "find"
+        },
+        {
+          "id": "check_deleted",
+          "title": {
+            "ru": "Проверьте удалённые, но открытые файловые дескрипторы",
+            "en": "Check deleted but still open files"
+          },
+          "instruction": {
+            "ru": "Если файл удалили, но процесс держит его открытым, место освободится только после перезапуска процесса.",
+            "en": "If a deleted file is still held open by a process, space is freed only after restarting that process."
+          },
+          "command": "sudo lsof +L1",
+          "commandSearchQuery": "lsof"
+        }
+      ]
+    },
+    {
+      "id": "linux-high-cpu-ram",
+      "os": [
+        "linux"
+      ],
+      "title": {
+        "ru": "Сервер тормозит / высокая нагрузка CPU или RAM (Linux)",
+        "en": "Slow system / high CPU or RAM load (Linux)"
+      },
+      "summary": {
+        "ru": "Определяем узкое место: CPU, память/OOM или дисковый I/O.",
+        "en": "Identify the bottleneck: CPU, memory/OOM, or disk I/O."
+      },
+      "tags": [
+        "slow",
+        "cpu",
+        "ram",
+        "memory",
+        "load",
+        "oom",
+        "process",
+        "linux"
+      ],
+      "triggers": [
+        "тормозит сервер",
+        "тормозит линукс",
+        "высокая нагрузка",
+        "грузит процессор",
+        "кончилась память",
+        "кончилась озу",
+        "high cpu",
+        "high memory",
+        "system slow",
+        "oom killer"
+      ],
+      "startStepId": "overview",
+      "steps": [
+        {
+          "id": "overview",
+          "title": {
+            "ru": "Оцените нагрузку, память и swap",
+            "en": "Check load average, memory and swap"
+          },
+          "instruction": {
+            "ru": "Посмотрите load average (uptime) и свободную память + swap (free -h).",
+            "en": "Inspect load average (uptime) and available memory + swap (free -h)."
+          },
+          "command": "uptime && free -h",
+          "commandSearchQuery": "free",
+          "question": {
+            "ru": "Что выглядит критичнее?",
+            "en": "Which looks more critical?"
+          },
+          "options": [
+            {
+              "label": {
+                "ru": "Память почти на нуле / растёт swap",
+                "en": "Memory near zero / heavy swap"
+              },
+              "nextStepId": "check_ram"
+            },
+            {
+              "label": {
+                "ru": "Память в норме, но высокий load average",
+                "en": "Memory OK, high load average"
+              },
+              "nextStepId": "check_cpu_io"
+            }
+          ]
+        },
+        {
+          "id": "check_ram",
+          "title": {
+            "ru": "Найдите процессы с максимальным потреблением RAM и проверьте OOM",
+            "en": "Find top RAM consumers and check OOM"
+          },
+          "instruction": {
+            "ru": "Выведите топ процессов по RSS и проверьте, не убивал ли ядро процессы через OOM Killer.",
+            "en": "List top processes by RSS and check kernel logs for OOM Killer events."
+          },
+          "command": "ps aux --sort=-%mem | head -n 15 && dmesg -T | grep -i -E 'oom|killed process' | tail -n 10",
+          "commandSearchQuery": "ps"
+        },
+        {
+          "id": "check_cpu_io",
+          "title": {
+            "ru": "Проверьте топ по CPU и ожидание диска (iowait)",
+            "en": "Check top CPU processes and disk iowait"
+          },
+          "instruction": {
+            "ru": "В vmstat обратите внимание на колонки us/sy (CPU) и wa (ожидание диска).",
+            "en": "In vmstat watch us/sy (CPU) vs wa (disk I/O wait)."
+          },
+          "command": "ps aux --sort=-%cpu | head -n 15 && vmstat 1 5",
+          "commandSearchQuery": "vmstat"
+        }
+      ]
+    },
+    {
+      "id": "linux-service-failed",
+      "os": [
+        "linux"
+      ],
+      "title": {
+        "ru": "Не запускается служба / systemd unit failed (Linux)",
+        "en": "Service won't start / systemd unit failed (Linux)"
+      },
+      "summary": {
+        "ru": "Проверяем статус юнита, читаем последние ошибки в journalctl и проверяем конфиг.",
+        "en": "Inspect unit status, read recent journalctl errors and validate configuration."
+      },
+      "tags": [
+        "service",
+        "systemd",
+        "daemon",
+        "crash",
+        "logs",
+        "linux"
+      ],
+      "triggers": [
+        "не запускается служба",
+        "упал сервис",
+        "systemd failed",
+        "service failed",
+        "unit failed",
+        "демон не стартует"
+      ],
+      "startStepId": "list_failed",
+      "steps": [
+        {
+          "id": "list_failed",
+          "title": {
+            "ru": "Посмотрите упавшие юниты и статус службы",
+            "en": "List failed units and check status"
+          },
+          "instruction": {
+            "ru": "Узнайте точное имя юнита и причину последнего падения.",
+            "en": "Identify the exact unit name and exit reason."
+          },
+          "command": "systemctl --failed && systemctl status <служба> --no-pager",
+          "commandSearchQuery": "systemctl",
+          "question": {
+            "ru": "Видна ли ошибка прямо в status?",
+            "en": "Is the root error visible in status?"
+          },
+          "options": [
+            {
+              "label": {
+                "ru": "Нет, нужны полные логи",
+                "en": "No, need full logs"
+              },
+              "nextStepId": "read_journal"
+            },
+            {
+              "label": {
+                "ru": "Ошибка конфига / прав / порта",
+                "en": "Config / permission / port error"
+              },
+              "nextStepId": "verify_unit"
+            }
+          ]
+        },
+        {
+          "id": "read_journal",
+          "title": {
+            "ru": "Откройте подробный журнал службы",
+            "en": "Read detailed service journal"
+          },
+          "instruction": {
+            "ru": "Выведите последние 80 строк журнала именно для этой службы с пояснениями (-xeu).",
+            "en": "Show the last 80 journal lines for this service with explanations (-xeu)."
+          },
+          "command": "sudo journalctl -xeu <служба> -n 80 --no-pager",
+          "commandSearchQuery": "journalctl"
+        },
+        {
+          "id": "verify_unit",
+          "title": {
+            "ru": "Проверьте unit-файл и перезапустите службу",
+            "en": "Verify unit file and restart"
+          },
+          "instruction": {
+            "ru": "После правки unit-файла обязательно выполните daemon-reload перед restart.",
+            "en": "After editing a unit file, always run daemon-reload before restarting."
+          },
+          "command": "sudo systemd-analyze verify <служба>.service && sudo systemctl daemon-reload && sudo systemctl restart <служба>",
+          "commandSearchQuery": "systemctl"
+        }
+      ]
+    },
+    {
+      "id": "linux-ssh-refused",
+      "os": [
+        "linux"
+      ],
+      "title": {
+        "ru": "Не подключается по SSH (Connection refused / timeout)",
+        "en": "Cannot connect via SSH (refused / timeout)"
+      },
+      "summary": {
+        "ru": "Разделяем Connection refused, timeout и ошибки авторизации ключа.",
+        "en": "Separate Connection refused, timeout, and key/auth errors."
+      },
+      "tags": [
+        "ssh",
+        "remote",
+        "port",
+        "firewall",
+        "network",
+        "linux"
+      ],
+      "triggers": [
+        "не подключается по ssh",
+        "ssh connection refused",
+        "ssh timeout",
+        "ошибка ssh",
+        "ssh permission denied",
+        "не работает ssh"
+      ],
+      "startStepId": "ssh_verbose",
+      "steps": [
+        {
+          "id": "ssh_verbose",
+          "title": {
+            "ru": "Запустите SSH с подробным выводом (-vvv)",
+            "en": "Run SSH in verbose mode (-vvv)"
+          },
+          "instruction": {
+            "ru": "Посмотрите точную стадию, на которой обрывается подключение.",
+            "en": "Check the exact stage where the connection fails."
+          },
+          "command": "ssh -vvv <пользователь>@<хост>",
+          "commandSearchQuery": "ssh",
+          "question": {
+            "ru": "Какую ошибку вы видите?",
+            "en": "Which error do you see?"
+          },
+          "options": [
+            {
+              "label": {
+                "ru": "Connection refused",
+                "en": "Connection refused"
+              },
+              "nextStepId": "check_sshd"
+            },
+            {
+              "label": {
+                "ru": "Connection timed out",
+                "en": "Connection timed out"
+              },
+              "nextStepId": "check_fw"
+            },
+            {
+              "label": {
+                "ru": "Permission denied (publickey)",
+                "en": "Permission denied (publickey)"
+              },
+              "nextStepId": "check_keys"
+            }
+          ]
+        },
+        {
+          "id": "check_sshd",
+          "title": {
+            "ru": "Проверьте службу sshd и порт на сервере",
+            "en": "Check sshd service and port on server"
+          },
+          "instruction": {
+            "ru": "Убедитесь, что sshd запущен и слушает порт 22 (или ваш кастомный порт).",
+            "en": "Ensure sshd is active and listening on port 22 (or your custom port)."
+          },
+          "command": "sudo systemctl status ssh sshd --no-pager && sudo ss -tlnp | grep sshd",
+          "commandSearchQuery": "systemctl"
+        },
+        {
+          "id": "check_fw",
+          "title": {
+            "ru": "Проверьте фаервол и доступность маршрута",
+            "en": "Check firewall and route reachability"
+          },
+          "instruction": {
+            "ru": "Timeout почти всегда означает блокировку порта фаерволом (ufw/firewalld/облачный Security Group) или недоступный хост.",
+            "en": "Timeout almost always means a firewall (ufw/firewalld/cloud Security Group) or unreachable host."
+          },
+          "command": "sudo ufw status verbose || sudo firewall-cmd --list-all",
+          "commandSearchQuery": "ufw"
+        },
+        {
+          "id": "check_keys",
+          "title": {
+            "ru": "Проверьте права на ~/.ssh и authorized_keys",
+            "en": "Check ~/.ssh and authorized_keys permissions"
+          },
+          "instruction": {
+            "ru": "SSH отклоняет ключи, если права слишком открытые: ~/.ssh должен быть 700, authorized_keys — 600.",
+            "en": "SSH rejects keys if permissions are too open: ~/.ssh must be 700, authorized_keys must be 600."
+          },
+          "command": "chmod 700 ~/.ssh && chmod 600 ~/.ssh/authorized_keys",
+          "commandSearchQuery": "chmod"
+        }
+      ]
+    },
+    {
+      "id": "linux-permission-denied",
+      "os": [
+        "linux"
+      ],
+      "title": {
+        "ru": "Permission denied / нет прав на файл или скрипт (Linux)",
+        "en": "Permission denied on file or script (Linux)"
+      },
+      "summary": {
+        "ru": "Проверяем права rwx, владельца, флаг +x, опцию монтирования noexec и SELinux.",
+        "en": "Check rwx permissions, owner, +x bit, noexec mount option and SELinux."
+      },
+      "tags": [
+        "permission",
+        "denied",
+        "access",
+        "chmod",
+        "selinux",
+        "linux"
+      ],
+      "triggers": [
+        "permission denied",
+        "нет прав",
+        "отказано в доступе",
+        "не запускается скрипт",
+        "access denied linux",
+        "ошибка доступа"
+      ],
+      "startStepId": "check_ls",
+      "steps": [
+        {
+          "id": "check_ls",
+          "title": {
+            "ru": "Проверьте права и владельца файла",
+            "en": "Check file permissions and owner"
+          },
+          "instruction": {
+            "ru": "Посмотрите права, владельца и группу, а также ваш текущий uid/группы.",
+            "en": "Inspect permissions, owner, group, and your current user/groups."
+          },
+          "command": "ls -la <путь> && id",
+          "commandSearchQuery": "ls",
+          "question": {
+            "ru": "Права выглядят достаточными (владелец/rwx в порядке)?",
+            "en": "Do Unix permissions look sufficient?"
+          },
+          "options": [
+            {
+              "label": {
+                "ru": "Нет, не хватает +x или другой владелец",
+                "en": "No, missing +x or wrong owner"
+              },
+              "nextStepId": "fix_chmod"
+            },
+            {
+              "label": {
+                "ru": "Да, права есть, но всё равно denied",
+                "en": "Yes, permissions OK, still denied"
+              },
+              "nextStepId": "check_selinux_mount"
+            }
+          ]
+        },
+        {
+          "id": "fix_chmod",
+          "title": {
+            "ru": "Выдайте права на запуск или смените владельца",
+            "en": "Grant execute bit or fix owner"
+          },
+          "instruction": {
+            "ru": "Для скрипта добавьте +x; если файл принадлежит root/другому пользователю — используйте chown.",
+            "en": "Add +x for scripts; if owned by root/another user, fix ownership with chown."
+          },
+          "command": "chmod +x <файл>",
+          "commandSearchQuery": "chmod"
+        },
+        {
+          "id": "check_selinux_mount",
+          "title": {
+            "ru": "Проверьте опцию noexec и блокировки SELinux",
+            "en": "Check noexec mount flag and SELinux denials"
+          },
+          "instruction": {
+            "ru": "Раздел может быть смонтирован с noexec, либо доступ блокирует SELinux (RHEL/Fedora/openSUSE).",
+            "en": "The filesystem may be mounted with noexec, or SELinux may be blocking access."
+          },
+          "command": "findmnt -T <путь> && (getenforce 2>/dev/null; sudo ausearch -m avc -ts recent 2>/dev/null | tail -n 20)",
+          "commandSearchQuery": "selinux"
+        }
+      ]
+    },
+    {
+      "id": "linux-firewall-blocking",
+      "os": [
+        "linux"
+      ],
+      "title": {
+        "ru": "Фаервол блокирует порт или трафик (Linux)",
+        "en": "Firewall blocking port or traffic (Linux)"
+      },
+      "summary": {
+        "ru": "Определяем активный фаервол (ufw, firewalld, nftables/iptables) и открываем нужный порт.",
+        "en": "Identify active firewall (ufw, firewalld, nftables/iptables) and allow the port."
+      },
+      "tags": [
+        "firewall",
+        "port",
+        "blocked",
+        "network",
+        "linux"
+      ],
+      "triggers": [
+        "фаервол блокирует",
+        "файрвол блокирует",
+        "открыть порт",
+        "закрыт порт",
+        "firewall blocking",
+        "ufw block",
+        "iptables block"
+      ],
+      "startStepId": "detect_fw",
+      "steps": [
+        {
+          "id": "detect_fw",
+          "title": {
+            "ru": "Определите, какой фаервол активен",
+            "en": "Identify which firewall is active"
+          },
+          "instruction": {
+            "ru": "Проверьте статус ufw (Debian/Ubuntu) и firewalld (RHEL/Fedora/openSUSE).",
+            "en": "Check ufw (Debian/Ubuntu) and firewalld (RHEL/Fedora/openSUSE) status."
+          },
+          "command": "sudo ufw status verbose 2>/dev/null; sudo firewall-cmd --state 2>/dev/null",
+          "commandSearchQuery": "ufw",
+          "question": {
+            "ru": "Какой фаервол активен?",
+            "en": "Which firewall is active?"
+          },
+          "options": [
+            {
+              "label": {
+                "ru": "ufw (Debian/Ubuntu)",
+                "en": "ufw (Debian/Ubuntu)"
+              },
+              "nextStepId": "allow_ufw"
+            },
+            {
+              "label": {
+                "ru": "firewalld (RHEL/Fedora/SUSE)",
+                "en": "firewalld (RHEL/Fedora/SUSE)"
+              },
+              "nextStepId": "allow_firewalld"
+            },
+            {
+              "label": {
+                "ru": "Оба неактивны / чистый nftables",
+                "en": "Neither / raw nftables"
+              },
+              "nextStepId": "check_nft"
+            }
+          ]
+        },
+        {
+          "id": "allow_ufw",
+          "title": {
+            "ru": "Разрешите порт в ufw",
+            "en": "Allow port in ufw"
+          },
+          "instruction": {
+            "ru": "Откройте нужный TCP/UDP порт и проверьте список правил.",
+            "en": "Allow the required TCP/UDP port and verify the rule list."
+          },
+          "command": "sudo ufw allow <порт>/tcp && sudo ufw status numbered",
+          "commandSearchQuery": "ufw"
+        },
+        {
+          "id": "allow_firewalld",
+          "title": {
+            "ru": "Разрешите порт в firewalld",
+            "en": "Allow port in firewalld"
+          },
+          "instruction": {
+            "ru": "Добавьте правило постоянно (--permanent) и перезагрузите firewalld.",
+            "en": "Add a permanent rule and reload firewalld."
+          },
+          "command": "sudo firewall-cmd --permanent --add-port=<порт>/tcp && sudo firewall-cmd --reload",
+          "commandSearchQuery": "firewall-cmd"
+        },
+        {
+          "id": "check_nft",
+          "title": {
+            "ru": "Проверьте правила nftables / iptables",
+            "en": "Inspect nftables / iptables rules"
+          },
+          "instruction": {
+            "ru": "Посмотрите активный набор правил ядра.",
+            "en": "Inspect the active kernel ruleset."
+          },
+          "command": "sudo nft list ruleset || sudo iptables -L -n -v",
+          "commandSearchQuery": "iptables"
+        }
+      ]
+    },
+    {
+      "id": "linux-wifi-networkmanager",
+      "os": [
+        "linux"
+      ],
+      "title": {
+        "ru": "Не работает Wi-Fi в Linux (NetworkManager)",
+        "en": "Wi-Fi not working on Linux (NetworkManager)"
+      },
+      "summary": {
+        "ru": "Проверяем блокировку rfkill, состояние адаптера в nmcli и подключение к точке доступа.",
+        "en": "Check rfkill soft/hard block, nmcli adapter state and AP connection."
+      },
+      "tags": [
+        "wifi",
+        "internet",
+        "network",
+        "linux"
+      ],
+      "triggers": [
+        "не работает вайфай",
+        "нет wifi linux",
+        "пропал wi-fi",
+        "wifi not working linux",
+        "nmcli wifi",
+        "rfkill blocked"
+      ],
+      "startStepId": "check_rfkill",
+      "steps": [
+        {
+          "id": "check_rfkill",
+          "title": {
+            "ru": "Проверьте программную/аппаратную блокировку Wi-Fi",
+            "en": "Check software/hardware Wi-Fi block"
+          },
+          "instruction": {
+            "ru": "Убедитесь, что радиомодуль не заблокирован (Soft/Hard blocked: yes).",
+            "en": "Check whether the radio is soft- or hard-blocked."
+          },
+          "command": "rfkill list wifi && nmcli radio wifi",
+          "commandSearchQuery": "nmcli",
+          "question": {
+            "ru": "Wi-Fi заблокирован в rfkill или выключен?",
+            "en": "Is Wi-Fi blocked in rfkill or disabled?"
+          },
+          "options": [
+            {
+              "label": {
+                "ru": "Да, Soft blocked / disabled",
+                "en": "Yes, soft blocked / disabled"
+              },
+              "nextStepId": "unblock_wifi"
+            },
+            {
+              "label": {
+                "ru": "Нет, включён, но сети не подключаются",
+                "en": "No, enabled, still won't connect"
+              },
+              "nextStepId": "scan_wifi"
+            }
+          ]
+        },
+        {
+          "id": "unblock_wifi",
+          "title": {
+            "ru": "Разблокируйте и включите Wi-Fi",
+            "en": "Unblock and enable Wi-Fi"
+          },
+          "instruction": {
+            "ru": "Снимите программную блокировку и включите радиомодуль через nmcli.",
+            "en": "Unblock the radio and turn Wi-Fi on via nmcli."
+          },
+          "command": "sudo rfkill unblock wifi && nmcli radio wifi on",
+          "commandSearchQuery": "nmcli"
+        },
+        {
+          "id": "scan_wifi",
+          "title": {
+            "ru": "Пересканируйте сети и подключитесь заново",
+            "en": "Rescan and reconnect"
+          },
+          "instruction": {
+            "ru": "Обновите список точек доступа и проверьте драйвер/ошибки ядра.",
+            "en": "Rescan access points and inspect connection status."
+          },
+          "command": "nmcli device wifi rescan && nmcli device wifi list",
+          "commandSearchQuery": "nmcli"
+        }
+      ]
+    },
+    {
+      "id": "linux-apt-pkg-broken",
+      "os": [
+        "linux"
+      ],
+      "title": {
+        "ru": "Сломались пакеты или замок apt/dpkg (Debian/Ubuntu)",
+        "en": "Broken packages or apt/dpkg lock (Debian/Ubuntu)"
+      },
+      "summary": {
+        "ru": "Исправляем прерванную установку dpkg, битые зависимости и ошибку lock-файла.",
+        "en": "Fix interrupted dpkg runs, broken dependencies and lock file errors."
+      },
+      "tags": [
+        "package",
+        "apt",
+        "dpkg",
+        "broken",
+        "lock",
+        "linux"
+      ],
+      "triggers": [
+        "ошибка apt",
+        "сломались пакеты",
+        "unable to acquire the dpkg frontend lock",
+        "dpkg was interrupted",
+        "broken packages",
+        "apt lock"
+      ],
+      "startStepId": "check_apt_err",
+      "steps": [
+        {
+          "id": "check_apt_err",
+          "title": {
+            "ru": "Проверьте, не запущен ли другой процесс apt/unattended-upgrades",
+            "en": "Check if another apt process is running"
+          },
+          "instruction": {
+            "ru": "Не удаляйте lock-файл, пока работает фоновое обновление — сначала проверьте процессы.",
+            "en": "Never delete lock files while a background upgrade is active — check processes first."
+          },
+          "command": "ps aux | grep -E 'apt|dpkg'",
+          "commandSearchQuery": "ps",
+          "question": {
+            "ru": "Есть активный процесс apt/dpkg?",
+            "en": "Is another apt/dpkg process running?"
+          },
+          "options": [
+            {
+              "label": {
+                "ru": "Да, идёт фоновое обновление",
+                "en": "Yes, background update running"
+              },
+              "nextStepId": "wait_apt"
+            },
+            {
+              "label": {
+                "ru": "Нет, процессов нет / ошибка зависимостей",
+                "en": "No processes / broken dependencies"
+              },
+              "nextStepId": "fix_dpkg"
+            }
+          ]
+        },
+        {
+          "id": "wait_apt",
+          "title": {
+            "ru": "Дождитесь завершения фонового обновления",
+            "en": "Wait for background upgrade to finish"
+          },
+          "instruction": {
+            "ru": "Подождите 1–2 минуты или проверьте журнал unattended-upgrades, чтобы не повредить базу пакетов.",
+            "en": "Wait 1–2 minutes or check unattended-upgrades status to avoid corrupting the package DB."
+          },
+          "command": "systemctl status unattended-upgrades --no-pager",
+          "commandSearchQuery": "systemctl"
+        },
+        {
+          "id": "fix_dpkg",
+          "title": {
+            "ru": "Восстановите прерванный dpkg и зависимости",
+            "en": "Repair interrupted dpkg and dependencies"
+          },
+          "instruction": {
+            "ru": "Доконфигурируйте прерванные пакеты и восстановите сломанные зависимости.",
+            "en": "Finish interrupted package configuration and fix broken dependencies."
+          },
+          "command": "sudo dpkg --configure -a && sudo apt --fix-broken install",
+          "commandSearchQuery": "apt"
+        }
+      ]
+    },
+    {
+      "id": "linux-docker-container-crash",
+      "os": [
+        "linux"
+      ],
+      "title": {
+        "ru": "Падает или не запускается Docker-контейнер",
+        "en": "Docker container crashing or won't start"
+      },
+      "summary": {
+        "ru": "Смотрим код завершения (OOM 137, ошибка конфига) и логи контейнера.",
+        "en": "Inspect exit code (OOM 137, config error) and container logs."
+      },
+      "tags": [
+        "docker",
+        "container",
+        "crash",
+        "logs",
+        "linux"
+      ],
+      "triggers": [
+        "падает контейнер",
+        "не запускается docker",
+        "docker container exited",
+        "exit code 137",
+        "docker crash",
+        "контейнер перезапускается"
+      ],
+      "startStepId": "docker_ps",
+      "steps": [
+        {
+          "id": "docker_ps",
+          "title": {
+            "ru": "Проверьте статус и код выхода контейнера",
+            "en": "Check container status and exit code"
+          },
+          "instruction": {
+            "ru": "Узнайте статус (Exited (137), Restarting) и имя/ID контейнера.",
+            "en": "Check the status (Exited (137), Restarting) and container name/ID."
+          },
+          "command": "docker ps -a",
+          "commandSearchQuery": "docker",
+          "question": {
+            "ru": "Какой код выхода у контейнера?",
+            "en": "What exit code does the container have?"
+          },
+          "options": [
+            {
+              "label": {
+                "ru": "Exited (137) — нехватка памяти / SIGKILL",
+                "en": "Exited (137) — OOM / SIGKILL"
+              },
+              "nextStepId": "check_oom"
+            },
+            {
+              "label": {
+                "ru": "Exited (1) / Restarting / другое",
+                "en": "Exited (1) / Restarting / other"
+              },
+              "nextStepId": "docker_logs"
+            }
+          ]
+        },
+        {
+          "id": "check_oom",
+          "title": {
+            "ru": "Подтвердите OOMKilled через docker inspect",
+            "en": "Confirm OOMKilled via docker inspect"
+          },
+          "instruction": {
+            "ru": "Если OOMKilled=true, увеличьте лимит памяти контейнера или оптимизируйте приложение.",
+            "en": "If OOMKilled=true, raise the container memory limit or reduce app memory usage."
+          },
+          "command": "docker inspect --format='OOMKilled={{.State.OOMKilled}} Exit={{.State.ExitCode}}' <контейнер>",
+          "commandSearchQuery": "docker"
+        },
+        {
+          "id": "docker_logs",
+          "title": {
+            "ru": "Прочитайте последние логи контейнера",
+            "en": "Read recent container logs"
+          },
+          "instruction": {
+            "ru": "Выведите последние 100 строк stdout/stderr с метками времени.",
+            "en": "Show the last 100 lines of stdout/stderr with timestamps."
+          },
+          "command": "docker logs --tail 100 -t <контейнер>",
+          "commandSearchQuery": "docker"
+        }
+      ]
+    },
+    {
+      "id": "linux-nginx-502-504",
+      "os": [
+        "linux"
+      ],
+      "title": {
+        "ru": "Ошибка 502 / 504 Bad Gateway в nginx",
+        "en": "nginx 502 / 504 Bad Gateway error"
+      },
+      "summary": {
+        "ru": "Проверяем конфиг nginx, error.log, доступность upstream-бэкенда и SELinux.",
+        "en": "Check nginx config, error.log, upstream backend reachability and SELinux."
+      },
+      "tags": [
+        "nginx",
+        "502",
+        "504",
+        "web",
+        "proxy",
+        "linux"
+      ],
+      "triggers": [
+        "502 bad gateway",
+        "504 gateway timeout",
+        "ошибка nginx",
+        "nginx 502",
+        "nginx 504",
+        "не отвечает бэкенд"
+      ],
+      "startStepId": "nginx_log",
+      "steps": [
+        {
+          "id": "nginx_log",
+          "title": {
+            "ru": "Проверьте синтаксис nginx и error.log",
+            "en": "Check nginx syntax and error.log"
+          },
+          "instruction": {
+            "ru": "В error.log указано точно: 'Connection refused' (бэкенд упал), 'Permission denied' (сокет/SELinux) или 'timed out'.",
+            "en": "error.log tells the exact cause: 'Connection refused' (backend down), 'Permission denied' (socket/SELinux), or 'timed out'."
+          },
+          "command": "sudo nginx -t && sudo tail -n 40 /var/log/nginx/error.log",
+          "commandSearchQuery": "nginx",
+          "question": {
+            "ru": "Что написано в error.log?",
+            "en": "What does error.log say?"
+          },
+          "options": [
+            {
+              "label": {
+                "ru": "Connection refused / no live upstreams",
+                "en": "Connection refused / no live upstreams"
+              },
+              "nextStepId": "check_upstream"
+            },
+            {
+              "label": {
+                "ru": "Permission denied (13)",
+                "en": "Permission denied (13)"
+              },
+              "nextStepId": "fix_selinux_nginx"
+            }
+          ]
+        },
+        {
+          "id": "check_upstream",
+          "title": {
+            "ru": "Проверьте, слушает ли бэкенд нужный порт/сокет",
+            "en": "Verify backend listens on port/socket"
+          },
+          "instruction": {
+            "ru": "Убедитесь, что приложение/php-fpm/uvicorn запущено и слушает порт из proxy_pass.",
+            "en": "Ensure your app/php-fpm/uvicorn is running and listening on the proxy_pass port."
+          },
+          "command": "sudo ss -tlnp",
+          "commandSearchQuery": "ss"
+        },
+        {
+          "id": "fix_selinux_nginx",
+          "title": {
+            "ru": "Разрешите nginx сетевые подключения в SELinux",
+            "en": "Allow nginx network connections in SELinux"
+          },
+          "instruction": {
+            "ru": "На RHEL/Fedora/openSUSE SELinux по умолчанию запрещает nginx подключаться к локальным портам.",
+            "en": "On RHEL/Fedora/openSUSE, SELinux blocks nginx outbound proxy connections by default."
+          },
+          "command": "sudo setsebool -P httpd_can_network_connect on",
+          "commandSearchQuery": "setsebool"
+        }
+      ]
+    },
+    {
+      "id": "win-no-internet",
+      "os": [
+        "windows"
+      ],
+      "title": {
+        "ru": "Нет интернета в Windows",
+        "en": "No internet on Windows"
+      },
+      "summary": {
+        "ru": "Проверяем IP/шлюз, пинг по IP, сбрасываем DNS-кэш или стек TCP/IP и Winsock.",
+        "en": "Check IP/gateway, IP ping, flush DNS cache or reset TCP/IP & Winsock."
+      },
+      "tags": [
+        "internet",
+        "network",
+        "ping",
+        "dns",
+        "windows"
+      ],
+      "triggers": [
+        "нет интернета windows",
+        "пропал интернет винда",
+        "нет сети windows",
+        "no internet windows",
+        "без доступа к интернету"
+      ],
+      "startStepId": "win_ping",
+      "steps": [
+        {
+          "id": "win_ping",
+          "title": {
+            "ru": "Проверьте пинг по IP",
+            "en": "Test ping by IP"
+          },
+          "instruction": {
+            "ru": "Проверьте, доходят ли пакеты до 8.8.8.8 без участия DNS.",
+            "en": "Test whether packets reach 8.8.8.8 without DNS."
+          },
+          "command": "ping -n 4 8.8.8.8",
+          "commandSearchQuery": "ping",
+          "question": {
+            "ru": "Пинг по IP прошёл?",
+            "en": "Did ping to 8.8.8.8 succeed?"
+          },
+          "options": [
+            {
+              "label": {
+                "ru": "Да, IP пингуется",
+                "en": "Yes, IP replies"
+              },
+              "nextStepId": "win_flush_dns"
+            },
+            {
+              "label": {
+                "ru": "Нет, превышен интервал / сбой",
+                "en": "No, timed out / failed"
+              },
+              "nextStepId": "win_ipconfig"
+            }
+          ]
+        },
+        {
+          "id": "win_flush_dns",
+          "title": {
+            "ru": "Сбросьте кэш DNS и проверьте резолвинг",
+            "en": "Flush DNS cache and test lookup"
+          },
+          "instruction": {
+            "ru": "Очистите кэш DNS-клиента Windows и проверьте nslookup.",
+            "en": "Flush the Windows DNS resolver cache and test with nslookup."
+          },
+          "command": "ipconfig /flushdns && nslookup example.com",
+          "commandSearchQuery": "ipconfig"
+        },
+        {
+          "id": "win_ipconfig",
+          "title": {
+            "ru": "Проверьте IP-адрес и обновите DHCP",
+            "en": "Check IP configuration and renew DHCP"
+          },
+          "instruction": {
+            "ru": "Если адрес начинается с 169.254.x.x (APIPA) — роутер не выдал IP, обновите аренду DHCP.",
+            "en": "If the IP starts with 169.254.x.x (APIPA), DHCP failed — renew the lease."
+          },
+          "command": "ipconfig /all",
+          "commandSearchQuery": "ipconfig",
+          "question": {
+            "ru": "Адрес 169.254.x.x или нет шлюза?",
+            "en": "Is IP 169.254.x.x or missing gateway?"
+          },
+          "options": [
+            {
+              "label": {
+                "ru": "Да, обновить DHCP",
+                "en": "Yes, renew DHCP"
+              },
+              "nextStepId": "win_renew"
+            },
+            {
+              "label": {
+                "ru": "IP нормальный, но трафика нет",
+                "en": "IP looks normal, still no traffic"
+              },
+              "nextStepId": "win_reset_stack"
+            }
+          ]
+        },
+        {
+          "id": "win_renew",
+          "title": {
+            "ru": "Переполучите IP от DHCP",
+            "en": "Release and renew DHCP lease"
+          },
+          "instruction": {
+            "ru": "Сбросьте старую аренду и запросите новый IP у роутера/DHCP-сервера.",
+            "en": "Release the stale lease and request a new IP from DHCP."
+          },
+          "command": "ipconfig /release && ipconfig /renew",
+          "commandSearchQuery": "ipconfig"
+        },
+        {
+          "id": "win_reset_stack",
+          "title": {
+            "ru": "Сбросьте Winsock и TCP/IP (от администратора)",
+            "en": "Reset Winsock and TCP/IP (Admin)"
+          },
+          "instruction": {
+            "ru": "Выполните в терминале от имени администратора и перезагрузите ПК.",
+            "en": "Run in an elevated terminal and reboot Windows."
+          },
+          "command": "netsh winsock reset && netsh int ip reset",
+          "commandSearchQuery": "netsh",
+          "danger": true
+        }
+      ]
+    },
+    {
+      "id": "win-dns-cache",
+      "os": [
+        "windows"
+      ],
+      "title": {
+        "ru": "Не открываются сайты / проблемы с DNS (Windows)",
+        "en": "Sites won't open / DNS issues (Windows)"
+      },
+      "summary": {
+        "ru": "Проверяем DNS-серверы, nslookup, файл hosts и очищаем кэш DNS.",
+        "en": "Check DNS servers, nslookup, hosts file and clear DNS cache."
+      },
+      "tags": [
+        "dns",
+        "domain",
+        "internet",
+        "network",
+        "windows"
+      ],
+      "triggers": [
+        "не работает dns windows",
+        "не открываются сайты винда",
+        "dns probe finished",
+        "windows dns not working",
+        "очистить кэш днс"
+      ],
+      "startStepId": "win_nslookup",
+      "steps": [
+        {
+          "id": "win_nslookup",
+          "title": {
+            "ru": "Сравните системный DNS и 1.1.1.1",
+            "en": "Compare system DNS vs 1.1.1.1"
+          },
+          "instruction": {
+            "ru": "Выполните запрос через текущий DNS и напрямую через 1.1.1.1.",
+            "en": "Query the current DNS server and compare with 1.1.1.1 directly."
+          },
+          "command": "nslookup example.com && nslookup example.com 1.1.1.1",
+          "commandSearchQuery": "nslookup",
+          "question": {
+            "ru": "1.1.1.1 отвечает, а системный DNS нет?",
+            "en": "Does 1.1.1.1 answer while system DNS fails?"
+          },
+          "options": [
+            {
+              "label": {
+                "ru": "Да, системный DNS не работает",
+                "en": "Yes, system DNS fails"
+              },
+              "nextStepId": "win_dns_servers"
+            },
+            {
+              "label": {
+                "ru": "Проблема только с одним сайтом",
+                "en": "Only one specific site fails"
+              },
+              "nextStepId": "win_hosts"
+            }
+          ]
+        },
+        {
+          "id": "win_dns_servers",
+          "title": {
+            "ru": "Проверьте настроенные DNS и сбросьте кэш",
+            "en": "Inspect configured DNS and flush cache"
+          },
+          "instruction": {
+            "ru": "Посмотрите DNS-серверы интерфейсов в PowerShell и очистите кэш.",
+            "en": "Inspect interface DNS servers in PowerShell and clear the cache."
+          },
+          "command": "Get-DnsClientServerAddress -AddressFamily IPv4; Clear-DnsClientCache",
+          "commandSearchQuery": "Get-DnsClientServerAddress"
+        },
+        {
+          "id": "win_hosts",
+          "title": {
+            "ru": "Проверьте файл hosts",
+            "en": "Check the hosts file"
+          },
+          "instruction": {
+            "ru": "Убедитесь, что нужный домен не переопределён в системном файле hosts.",
+            "en": "Make sure the domain is not overridden in the system hosts file."
+          },
+          "command": "type C:\\Windows\\System32\\drivers\\etc\\hosts",
+          "commandSearchQuery": "hosts"
+        }
+      ]
+    },
+    {
+      "id": "win-port-occupied",
+      "os": [
+        "windows"
+      ],
+      "title": {
+        "ru": "Порт занят в Windows",
+        "en": "Port already in use on Windows"
+      },
+      "summary": {
+        "ru": "Определяем PID процесса на порту через netstat / PowerShell и завершаем его.",
+        "en": "Find the PID holding the port via netstat / PowerShell and stop it."
+      },
+      "tags": [
+        "port",
+        "occupied",
+        "socket",
+        "process",
+        "windows"
+      ],
+      "triggers": [
+        "порт занят windows",
+        "кто занимает порт винда",
+        "port in use windows",
+        "netstat pid windows"
+      ],
+      "startStepId": "win_netstat",
+      "steps": [
+        {
+          "id": "win_netstat",
+          "title": {
+            "ru": "Найдите PID процесса на нужном порту",
+            "en": "Find the PID listening on the port"
+          },
+          "instruction": {
+            "ru": "Последняя колонка вывода — это PID процесса (замените <порт>, например 8080).",
+            "en": "The last column shows the owning PID (replace <port>, e.g. 8080)."
+          },
+          "command": "netstat -ano | findstr :<порт>",
+          "commandSearchQuery": "netstat",
+          "question": {
+            "ru": "PID найден?",
+            "en": "Did you get a PID?"
+          },
+          "options": [
+            {
+              "label": {
+                "ru": "Да, узнаю имя процесса",
+                "en": "Yes, check process name"
+              },
+              "nextStepId": "win_tasklist"
+            },
+            {
+              "label": {
+                "ru": "Нет, но порт всё равно недоступен",
+                "en": "No, port still unavailable"
+              },
+              "nextStepId": "win_excluded_ports"
+            }
+          ]
+        },
+        {
+          "id": "win_tasklist",
+          "title": {
+            "ru": "Узнайте имя процесса и остановите его",
+            "en": "Identify and stop the process"
+          },
+          "instruction": {
+            "ru": "Сначала проверьте имя процесса по PID, затем при необходимости завершите его.",
+            "en": "Inspect the process name by PID first, then terminate it if safe."
+          },
+          "command": "tasklist /FI \"PID eq <PID>\"",
+          "commandSearchQuery": "tasklist",
+          "question": {
+            "ru": "Нужно принудительно завершить этот процесс?",
+            "en": "Need to force-stop this process?"
+          },
+          "options": [
+            {
+              "label": {
+                "ru": "Да, завершить по PID",
+                "en": "Yes, kill by PID"
+              },
+              "nextStepId": "win_taskkill"
+            }
+          ]
+        },
+        {
+          "id": "win_taskkill",
+          "title": {
+            "ru": "Завершите процесс по PID",
+            "en": "Kill process by PID"
+          },
+          "instruction": {
+            "ru": "Принудительно завершает процесс с указанным PID.",
+            "en": "Force-terminates the process with the given PID."
+          },
+          "command": "taskkill /PID <PID> /F",
+          "commandSearchQuery": "taskkill",
+          "danger": true
+        },
+        {
+          "id": "win_excluded_ports",
+          "title": {
+            "ru": "Проверьте зарезервированные диапазоны Hyper-V / WinNAT",
+            "en": "Check Hyper-V / WinNAT excluded port ranges"
+          },
+          "instruction": {
+            "ru": "На Windows Hyper-V/WSL часто резервирует динамические диапазоны портов.",
+            "en": "On Windows, Hyper-V/WSL frequently reserves dynamic port ranges."
+          },
+          "command": "netsh interface ipv4 show excludedportrange protocol=tcp",
+          "commandSearchQuery": "netsh"
+        }
+      ]
+    },
+    {
+      "id": "win-slow-high-load",
+      "os": [
+        "windows"
+      ],
+      "title": {
+        "ru": "Windows тормозит / высокая нагрузка CPU или RAM",
+        "en": "Windows slow / high CPU or RAM usage"
+      },
+      "summary": {
+        "ru": "Находим самые прожорливые процессы по CPU и памяти в PowerShell.",
+        "en": "Find top CPU and memory consumers via PowerShell."
+      },
+      "tags": [
+        "slow",
+        "cpu",
+        "ram",
+        "memory",
+        "process",
+        "windows"
+      ],
+      "triggers": [
+        "windows тормозит",
+        "винда тормозит",
+        "высокая нагрузка windows",
+        "windows slow",
+        "high cpu windows",
+        "лагает винда"
+      ],
+      "startStepId": "win_top_proc",
+      "steps": [
+        {
+          "id": "win_top_proc",
+          "title": {
+            "ru": "Выведите топ-15 процессов по CPU и памяти",
+            "en": "List top 15 processes by CPU and RAM"
+          },
+          "instruction": {
+            "ru": "Посмотрите, какой процесс нагружает процессор или занимает больше всего ОЗУ.",
+            "en": "Identify which process consumes the most CPU or RAM."
+          },
+          "command": "Get-Process | Sort-Object CPU -Descending | Select-Object -First 15 Name,Id,CPU,WorkingSet",
+          "commandSearchQuery": "Get-Process",
+          "question": {
+            "ru": "Виновник — обычное приложение или системная служба (svchost / Antimalware)?",
+            "en": "Is the culprit a user app or a system service (svchost / Antimalware)?"
+          },
+          "options": [
+            {
+              "label": {
+                "ru": "Обычное приложение зависло",
+                "en": "User app is stuck"
+              },
+              "nextStepId": "win_stop_proc"
+            },
+            {
+              "label": {
+                "ru": "Системная служба / общая нехватка RAM",
+                "en": "System service / low RAM"
+              },
+              "nextStepId": "win_mem_info"
+            }
+          ]
+        },
+        {
+          "id": "win_stop_proc",
+          "title": {
+            "ru": "Остановите зависший процесс",
+            "en": "Stop the stuck process"
+          },
+          "instruction": {
+            "ru": "Завершите конкретный процесс по его ID.",
+            "en": "Stop the specific process by its ID."
+          },
+          "command": "Stop-Process -Id <PID> -Force",
+          "commandSearchQuery": "Stop-Process",
+          "danger": true
+        },
+        {
+          "id": "win_mem_info",
+          "title": {
+            "ru": "Проверьте свободную RAM и автозагрузку",
+            "en": "Check free RAM and startup items"
+          },
+          "instruction": {
+            "ru": "Оцените общий объём и свободную память системы.",
+            "en": "Check total vs free physical memory."
+          },
+          "command": "Get-CimInstance Win32_OperatingSystem | Select-Object FreePhysicalMemory,TotalVisibleMemorySize",
+          "commandSearchQuery": "Get-CimInstance"
+        }
+      ]
+    },
+    {
+      "id": "win-disk-space",
+      "os": [
+        "windows"
+      ],
+      "title": {
+        "ru": "Закончилось место на диске C: (Windows)",
+        "en": "Low disk space on C: drive (Windows)"
+      },
+      "summary": {
+        "ru": "Проверяем диски, очищаем временные файлы и компонент WinSxS через DISM.",
+        "en": "Check drives, clean temp files and WinSxS component store via DISM."
+      },
+      "tags": [
+        "disk",
+        "space",
+        "storage",
+        "full",
+        "windows"
+      ],
+      "triggers": [
+        "закончилось место windows",
+        "диск c переполнен",
+        "мало места на диске винда",
+        "low disk space windows",
+        "c drive full"
+      ],
+      "startStepId": "win_psdrive",
+      "steps": [
+        {
+          "id": "win_psdrive",
+          "title": {
+            "ru": "Проверьте свободное место на дисках",
+            "en": "Check free space across drives"
+          },
+          "instruction": {
+            "ru": "Посмотрите заполненность всех локальных разделов.",
+            "en": "Check used and free space on all filesystem drives."
+          },
+          "command": "Get-PSDrive -PSProvider FileSystem",
+          "commandSearchQuery": "Get-PSDrive",
+          "question": {
+            "ru": "Нужно безопасно очистить системный кэш обновлений (WinSxS) или найти большие папки?",
+            "en": "Clean Windows update cache (WinSxS) or find large folders?"
+          },
+          "options": [
+            {
+              "label": {
+                "ru": "Очистить WinSxS и временные файлы",
+                "en": "Clean WinSxS & temp files"
+              },
+              "nextStepId": "win_dism_clean"
+            },
+            {
+              "label": {
+                "ru": "Найти самые большие файлы на C:",
+                "en": "Find largest files on C:"
+              },
+              "nextStepId": "win_big_files"
+            }
+          ]
+        },
+        {
+          "id": "win_dism_clean",
+          "title": {
+            "ru": "Очистите хранилище компонентов WinSxS (от администратора)",
+            "en": "Clean WinSxS component store (Admin)"
+          },
+          "instruction": {
+            "ru": "Безопасно удаляет устаревшие версии обновлений Windows.",
+            "en": "Safely removes superseded Windows update components."
+          },
+          "command": "DISM /Online /Cleanup-Image /StartComponentCleanup",
+          "commandSearchQuery": "DISM"
+        },
+        {
+          "id": "win_big_files",
+          "title": {
+            "ru": "Найдите 20 самых больших файлов в профиле пользователя",
+            "en": "Find 20 largest files in user profile"
+          },
+          "instruction": {
+            "ru": "Быстрый поиск крупных архивов, образов и логов в вашем профиле.",
+            "en": "Quickly locate large archives, ISOs, or logs in your profile."
+          },
+          "command": "Get-ChildItem $env:USERPROFILE -Recurse -File -ErrorAction SilentlyContinue | Sort-Object Length -Descending | Select-Object -First 20 FullName,Length",
+          "commandSearchQuery": "Get-ChildItem"
+        }
+      ]
+    },
+    {
+      "id": "win-system-files-corrupt",
+      "os": [
+        "windows"
+      ],
+      "title": {
+        "ru": "Повреждены системные файлы Windows (SFC / DISM)",
+        "en": "Corrupted Windows system files (SFC / DISM)"
+      },
+      "summary": {
+        "ru": "Восстанавливаем целостность системных файлов и образа Windows.",
+        "en": "Repair Windows system file integrity and component image."
+      },
+      "tags": [
+        "bsod",
+        "corrupt",
+        "repair",
+        "windows"
+      ],
+      "triggers": [
+        "повреждены системные файлы",
+        "sfc scannow",
+        "dism restorehealth",
+        "ошибки windows",
+        "repair windows",
+        "восстановление windows"
+      ],
+      "startStepId": "win_sfc",
+      "steps": [
+        {
+          "id": "win_sfc",
+          "title": {
+            "ru": "Запустите проверку системных файлов (от администратора)",
+            "en": "Run System File Checker (Admin)"
+          },
+          "instruction": {
+            "ru": "Проверяет и восстанавливает защищённые файлы Windows.",
+            "en": "Scans and repairs protected Windows system files."
+          },
+          "command": "sfc /scannow",
+          "commandSearchQuery": "sfc",
+          "question": {
+            "ru": "SFC сообщил, что не смог исправить часть файлов?",
+            "en": "Did SFC report it could not fix some files?"
+          },
+          "options": [
+            {
+              "label": {
+                "ru": "Да, не смог исправить",
+                "en": "Yes, could not fix some files"
+              },
+              "nextStepId": "win_dism_restore"
+            },
+            {
+              "label": {
+                "ru": "Нет, всё чисто или исправлено",
+                "en": "No, clean or repaired"
+              },
+              "nextStepId": "win_sfc_done"
+            }
+          ]
+        },
+        {
+          "id": "win_dism_restore",
+          "title": {
+            "ru": "Восстановите образ компонентов через DISM, затем повторите SFC",
+            "en": "Repair component image via DISM, then re-run SFC"
+          },
+          "instruction": {
+            "ru": "DISM скачает исправные компоненты из Windows Update, после чего снова запустите sfc /scannow.",
+            "en": "DISM restores healthy components from Windows Update; re-run sfc /scannow afterwards."
+          },
+          "command": "DISM /Online /Cleanup-Image /RestoreHealth",
+          "commandSearchQuery": "DISM"
+        },
+        {
+          "id": "win_sfc_done",
+          "title": {
+            "ru": "Перезагрузите систему для завершения восстановления",
+            "en": "Reboot to complete repair"
+          },
+          "instruction": {
+            "ru": "Системные файлы в порядке. Если сбои продолжаются, проверьте диск через chkdsk /scan.",
+            "en": "System files are healthy. If errors continue, check the disk with chkdsk /scan."
+          },
+          "command": "chkdsk C: /scan",
+          "commandSearchQuery": "chkdsk"
+        }
+      ]
+    },
+    {
+      "id": "win-service-stuck",
+      "os": [
+        "windows"
+      ],
+      "title": {
+        "ru": "Служба Windows не запускается или зависла",
+        "en": "Windows service won't start or is stuck"
+      },
+      "summary": {
+        "ru": "Проверяем статус службы, ошибки в журнале System и при необходимости снимаем зависший PID.",
+        "en": "Check service status, System event log errors, and stop a stuck PID if needed."
+      },
+      "tags": [
+        "service",
+        "logs",
+        "windows"
+      ],
+      "triggers": [
+        "служба windows не запускается",
+        "зависла служба windows",
+        "service stuck stopping",
+        "windows service failed"
+      ],
+      "startStepId": "win_sc_query",
+      "steps": [
+        {
+          "id": "win_sc_query",
+          "title": {
+            "ru": "Проверьте состояние и PID службы",
+            "en": "Check service state and PID"
+          },
+          "instruction": {
+            "ru": "Узнайте статус службы (STOP_PENDING / START_PENDING / STOPPED) и её PID.",
+            "en": "Inspect the service state (STOP_PENDING / START_PENDING / STOPPED) and PID."
+          },
+          "command": "sc queryex <имя_службы>",
+          "commandSearchQuery": "sc",
+          "question": {
+            "ru": "Служба зависла в STOP_PENDING/START_PENDING или сразу падает?",
+            "en": "Is it stuck in PENDING or failing immediately?"
+          },
+          "options": [
+            {
+              "label": {
+                "ru": "Зависла в PENDING (есть PID)",
+                "en": "Stuck in PENDING (has PID)"
+              },
+              "nextStepId": "win_kill_svc"
+            },
+            {
+              "label": {
+                "ru": "Падает при запуске",
+                "en": "Fails on start"
+              },
+              "nextStepId": "win_svc_events"
+            }
+          ]
+        },
+        {
+          "id": "win_kill_svc",
+          "title": {
+            "ru": "Завершите зависший процесс службы и запустите её заново",
+            "en": "Kill stuck service PID and restart"
+          },
+          "instruction": {
+            "ru": "Завершите зависший PID, затем запустите службу через Start-Service.",
+            "en": "Kill the hung PID, then start the service via Start-Service."
+          },
+          "command": "taskkill /PID <PID> /F && net start <имя_службы>",
+          "commandSearchQuery": "taskkill",
+          "danger": true
+        },
+        {
+          "id": "win_svc_events",
+          "title": {
+            "ru": "Прочитайте ошибки Service Control Manager в журнале",
+            "en": "Read Service Control Manager errors"
+          },
+          "instruction": {
+            "ru": "Покажет последние 15 ошибок запуска служб в журнале System.",
+            "en": "Shows the last 15 service startup errors in the System event log."
+          },
+          "command": "Get-WinEvent -FilterHashtable @{LogName='System'; ProviderName='Service Control Manager'; Level=2} -MaxEvents 15 | Format-List TimeCreated,Message",
+          "commandSearchQuery": "Get-WinEvent"
+        }
+      ]
+    },
+    {
+      "id": "win-firewall-blocking",
+      "os": [
+        "windows"
+      ],
+      "title": {
+        "ru": "Брандмауэр Windows блокирует порт или приложение",
+        "en": "Windows Firewall blocking port or app"
+      },
+      "summary": {
+        "ru": "Проверяем доступность порта, профили брандмауэра и активные правила.",
+        "en": "Test port reachability, firewall profiles and active rules."
+      },
+      "tags": [
+        "firewall",
+        "port",
+        "blocked",
+        "windows"
+      ],
+      "triggers": [
+        "брандмауэр блокирует",
+        "фаервол windows",
+        "открыть порт windows",
+        "windows firewall blocking"
+      ],
+      "startStepId": "win_tnc",
+      "steps": [
+        {
+          "id": "win_tnc",
+          "title": {
+            "ru": "Проверьте доступность TCP-порта",
+            "en": "Test TCP port connectivity"
+          },
+          "instruction": {
+            "ru": "Проверьте, проходит ли подключение на нужный хост и порт.",
+            "en": "Verify whether a TCP connection succeeds to the target host and port."
+          },
+          "command": "Test-NetConnection -ComputerName <хост> -Port <порт>",
+          "commandSearchQuery": "Test-NetConnection",
+          "question": {
+            "ru": "TcpTestSucceeded = False?",
+            "en": "Is TcpTestSucceeded False?"
+          },
+          "options": [
+            {
+              "label": {
+                "ru": "Да, подключение не проходит",
+                "en": "Yes, connection fails"
+              },
+              "nextStepId": "win_fw_profiles"
+            },
+            {
+              "label": {
+                "ru": "Нет, True — порт доступен",
+                "en": "No, True — port is reachable"
+              },
+              "nextStepId": "win_fw_rules"
+            }
+          ]
+        },
+        {
+          "id": "win_fw_profiles",
+          "title": {
+            "ru": "Проверьте профили брандмауэра и откройте порт",
+            "en": "Check firewall profiles and allow port"
+          },
+          "instruction": {
+            "ru": "Посмотрите активные профили и при необходимости добавьте разрешающее правило.",
+            "en": "Check active profiles and add an inbound allow rule if needed."
+          },
+          "command": "Get-NetFirewallProfile | Select-Object Name,Enabled,DefaultInboundAction",
+          "commandSearchQuery": "Get-NetFirewallProfile"
+        },
+        {
+          "id": "win_fw_rules",
+          "title": {
+            "ru": "Посмотрите активные правила брандмауэра",
+            "en": "Inspect active firewall rules"
+          },
+          "instruction": {
+            "ru": "Проверьте, какие правила уже разрешают или блокируют трафик.",
+            "en": "List enabled firewall rules."
+          },
+          "command": "Get-NetFirewallRule -Enabled True | Select-Object -First 25 DisplayName,Direction,Action",
+          "commandSearchQuery": "Get-NetFirewallRule"
+        }
+      ]
+    },
+    {
+      "id": "win-wifi-vpn-reset",
+      "os": [
+        "windows"
+      ],
+      "title": {
+        "ru": "Не работает Wi-Fi или сломалась сеть после VPN (Windows)",
+        "en": "Wi-Fi not working or network broken after VPN (Windows)"
+      },
+      "summary": {
+        "ru": "Проверяем Wi-Fi интерфейс, прокси и выполняем полный сброс сетевого стека.",
+        "en": "Check Wi-Fi interface, proxy settings and reset the network stack."
+      },
+      "tags": [
+        "wifi",
+        "vpn",
+        "internet",
+        "network",
+        "windows"
+      ],
+      "triggers": [
+        "не работает вайфай windows",
+        "после впн пропал интернет",
+        "vpn broke internet windows",
+        "wifi not working windows",
+        "сброс сети windows"
+      ],
+      "startStepId": "win_wlan",
+      "steps": [
+        {
+          "id": "win_wlan",
+          "title": {
+            "ru": "Проверьте состояние Wi-Fi адаптера",
+            "en": "Check Wi-Fi adapter state"
+          },
+          "instruction": {
+            "ru": "Посмотрите статус подключения, сигнал и профиль сети.",
+            "en": "Inspect connection state, signal strength and network profile."
+          },
+          "command": "netsh wlan show interfaces",
+          "commandSearchQuery": "netsh",
+          "question": {
+            "ru": "Адаптер подключён, но сайты не открываются после VPN?",
+            "en": "Adapter connected, but sites fail after VPN?"
+          },
+          "options": [
+            {
+              "label": {
+                "ru": "Да, сломалось после VPN",
+                "en": "Yes, broke after VPN"
+              },
+              "nextStepId": "win_proxy_reset"
+            },
+            {
+              "label": {
+                "ru": "Wi-Fi вообще не видит сетей / отключён",
+                "en": "Wi-Fi sees no networks / disconnected"
+              },
+              "nextStepId": "win_adapter_restart"
+            }
+          ]
+        },
+        {
+          "id": "win_proxy_reset",
+          "title": {
+            "ru": "Сбросьте WinHTTP прокси и стек Winsock (от администратора)",
+            "en": "Reset WinHTTP proxy and Winsock (Admin)"
+          },
+          "instruction": {
+            "ru": "VPN-клиенты часто оставляют системный прокси или битые маршруты.",
+            "en": "VPN clients often leave behind stale proxy settings or broken routes."
+          },
+          "command": "netsh winhttp reset proxy && netsh winsock reset && ipconfig /flushdns",
+          "commandSearchQuery": "netsh",
+          "danger": true
+        },
+        {
+          "id": "win_adapter_restart",
+          "title": {
+            "ru": "Перезапустите Wi-Fi адаптер в PowerShell (от администратора)",
+            "en": "Restart Wi-Fi adapter in PowerShell (Admin)"
+          },
+          "instruction": {
+            "ru": "Посмотрите имя адаптера и перезапустите его.",
+            "en": "List adapters and restart the Wi-Fi interface."
+          },
+          "command": "Get-NetAdapter && Restart-NetAdapter -Name \"Wi-Fi\"",
+          "commandSearchQuery": "Get-NetAdapter"
+        }
+      ]
+    },
+    {
+      "id": "win-event-viewer-bsod",
+      "os": [
+        "windows"
+      ],
+      "title": {
+        "ru": "Синий экран (BSOD) или внезапные перезагрузки (Windows)",
+        "en": "Blue Screen (BSOD) or unexpected reboots (Windows)"
+      },
+      "summary": {
+        "ru": "Читаем события BugCheck и Kernel-Power 41 в журнале System и проверяем диск/систему.",
+        "en": "Inspect BugCheck & Kernel-Power 41 events in System log and check disk/system."
+      },
+      "tags": [
+        "bsod",
+        "logs",
+        "crash",
+        "windows"
+      ],
+      "triggers": [
+        "синий экран",
+        "bsod",
+        "экран смерти",
+        "внезапная перезагрузка",
+        "kernel power 41",
+        "blue screen windows",
+        "event viewer crash"
+      ],
+      "startStepId": "win_bsod_log",
+      "steps": [
+        {
+          "id": "win_bsod_log",
+          "title": {
+            "ru": "Прочитайте критические события сбоев в журнале System",
+            "en": "Read critical crash events in System log"
+          },
+          "instruction": {
+            "ru": "Ищем события BugCheck (1001) с кодом ошибки BSOD и Kernel-Power (41).",
+            "en": "Look for BugCheck (1001) stop codes and Kernel-Power (41) unexpected shutdowns."
+          },
+          "command": "Get-WinEvent -FilterHashtable @{LogName='System'; Id=41,1001,6008} -MaxEvents 15 | Format-Table TimeCreated,Id,ProviderName,Message -Wrap",
+          "commandSearchQuery": "Get-WinEvent",
+          "question": {
+            "ru": "Есть события BugCheck (1001) или только Kernel-Power 41?",
+            "en": "Do you see BugCheck (1001) or only Kernel-Power 41?"
+          },
+          "options": [
+            {
+              "label": {
+                "ru": "Есть BugCheck / минидампы",
+                "en": "BugCheck / minidumps present"
+              },
+              "nextStepId": "win_minidump"
+            },
+            {
+              "label": {
+                "ru": "Только Kernel-Power 41 (питание/перегрев)",
+                "en": "Only Kernel-Power 41 (power/thermals)"
+              },
+              "nextStepId": "win_hw_check"
+            }
+          ]
+        },
+        {
+          "id": "win_minidump",
+          "title": {
+            "ru": "Проверьте наличие дампов памяти и целостность системы",
+            "en": "Check minidump files and system integrity"
+          },
+          "instruction": {
+            "ru": "Минидампы в C:\\Windows\\Minidump указывают конкретный сбойный драйвер; также проверьте системные файлы.",
+            "en": "Minidumps in C:\\Windows\\Minidump pinpoint the faulty driver; also run SFC."
+          },
+          "command": "dir C:\\Windows\\Minidump && sfc /scannow",
+          "commandSearchQuery": "sfc"
+        },
+        {
+          "id": "win_hw_check",
+          "title": {
+            "ru": "Проверьте диск и питание",
+            "en": "Check disk health and power"
+          },
+          "instruction": {
+            "ru": "Kernel-Power 41 без BugCheck часто указывает на БП, перегрев или диск — проверьте диск без перезагрузки.",
+            "en": "Kernel-Power 41 without BugCheck often points to PSU, overheating, or disk — scan disk online."
+          },
+          "command": "chkdsk C: /scan",
+          "commandSearchQuery": "chkdsk"
+        }
+      ]
+    },
+    {
+      "id": "win-smb-network-share",
+      "os": [
+        "windows"
+      ],
+      "title": {
+        "ru": "Нет доступа к сетевой папке (SMB) в Windows",
+        "en": "Cannot access SMB network share (Windows)"
+      },
+      "summary": {
+        "ru": "Проверяем порт 445, активные подключения net use и статус клиента SMB.",
+        "en": "Check port 445, active net use sessions and SMB client status."
+      },
+      "tags": [
+        "smb",
+        "network",
+        "permission",
+        "windows"
+      ],
+      "triggers": [
+        "нет доступа к сетевой папке",
+        "не открывается шара",
+        "ошибка smb",
+        "smb share not accessible",
+        "network share windows"
+      ],
+      "startStepId": "win_smb_445",
+      "steps": [
+        {
+          "id": "win_smb_445",
+          "title": {
+            "ru": "Проверьте доступность SMB-порта 445",
+            "en": "Test SMB port 445 reachability"
+          },
+          "instruction": {
+            "ru": "Убедитесь, что сервер отвечает по TCP 445 и порт не режется фаерволом.",
+            "en": "Verify the file server responds on TCP port 445."
+          },
+          "command": "Test-NetConnection -ComputerName <сервер> -Port 445",
+          "commandSearchQuery": "Test-NetConnection",
+          "question": {
+            "ru": "Порт 445 доступен (TcpTestSucceeded = True)?",
+            "en": "Is port 445 reachable (TcpTestSucceeded = True)?"
+          },
+          "options": [
+            {
+              "label": {
+                "ru": "Да, порт открыт, но ошибка доступа",
+                "en": "Yes, port open, access error"
+              },
+              "nextStepId": "win_net_use"
+            },
+            {
+              "label": {
+                "ru": "Нет, порт 445 недоступен",
+                "en": "No, port 445 unreachable"
+              },
+              "nextStepId": "win_smb_fw"
+            }
+          ]
+        },
+        {
+          "id": "win_net_use",
+          "title": {
+            "ru": "Сбросьте старые SMB-сессии и подключитесь с явным логином",
+            "en": "Clear stale SMB sessions and reconnect"
+          },
+          "instruction": {
+            "ru": "Windows не позволяет два разных логина к одному серверу одновременно — очистите старые сессии.",
+            "en": "Windows disallows multiple credentials to the same server — clear stale sessions first."
+          },
+          "command": "net use * /delete /y && net use \\\\<сервер>\\<папка>",
+          "commandSearchQuery": "net use"
+        },
+        {
+          "id": "win_smb_fw",
+          "title": {
+            "ru": "Проверьте профиль сети (Private vs Public) и службу Workstation",
+            "en": "Check network profile (Private vs Public) and Workstation service"
+          },
+          "instruction": {
+            "ru": "В профиле Public общий доступ к файлам блокируется по умолчанию.",
+            "en": "In the Public network profile, File & Printer Sharing is blocked by default."
+          },
+          "command": "Get-NetConnectionProfile && Get-Service LanmanWorkstation",
+          "commandSearchQuery": "Get-Service"
+        }
+      ]
+    },
+    {
+      "id": "android-adb-not-detected",
+      "os": [
+        "android"
+      ],
+      "title": {
+        "ru": "ADB не видит устройство / unauthorized / offline (Android)",
+        "en": "ADB device not found / unauthorized / offline (Android)"
+      },
+      "summary": {
+        "ru": "Диагностика USB-отладки, статуса unauthorized/offline, перезапуск adb-сервера и правил udev.",
+        "en": "Troubleshoot USB debugging, unauthorized/offline status, adb server restart and udev rules."
+      },
+      "tags": [
+        "adb",
+        "android",
+        "usb",
+        "permission"
+      ],
+      "triggers": [
+        "adb не видит устройство",
+        "adb unauthorized",
+        "adb offline",
+        "adb devices пусто",
+        "адб не видит телефон",
+        "adb device not found",
+        "no devices emulators found"
+      ],
+      "startStepId": "adb_list",
+      "steps": [
+        {
+          "id": "adb_list",
+          "title": {
+            "ru": "Проверьте список подключённых устройств",
+            "en": "List connected ADB devices"
+          },
+          "instruction": {
+            "ru": "Посмотрите статус телефона в выводе adb devices -l.",
+            "en": "Inspect your device state in adb devices -l."
+          },
+          "command": "adb devices -l",
+          "commandSearchQuery": "adb",
+          "question": {
+            "ru": "Какой статус показан для устройства?",
+            "en": "What status is shown for your device?"
+          },
+          "options": [
+            {
+              "label": {
+                "ru": "unauthorized",
+                "en": "unauthorized"
+              },
+              "nextStepId": "adb_unauth"
+            },
+            {
+              "label": {
+                "ru": "offline",
+                "en": "offline"
+              },
+              "nextStepId": "adb_restart"
+            },
+            {
+              "label": {
+                "ru": "Список пуст (устройства нет)",
+                "en": "List is empty (no device)"
+              },
+              "nextStepId": "adb_empty"
+            }
+          ]
+        },
+        {
+          "id": "adb_unauth",
+          "title": {
+            "ru": "Подтвердите RSA-ключ на экране телефона",
+            "en": "Accept the RSA prompt on the phone screen"
+          },
+          "instruction": {
+            "ru": "Разблокируйте телефон и нажмите «Разрешить отладку по USB». Если окно не появилось — отзовите разрешения отладки в «Для разработчиков» и перезапустите adb.",
+            "en": "Unlock the phone and tap 'Allow USB debugging'. If no prompt appears, revoke USB debugging authorizations in Developer Options and restart adb."
+          },
+          "command": "adb kill-server && adb start-server && adb devices",
+          "commandSearchQuery": "adb"
+        },
+        {
+          "id": "adb_restart",
+          "title": {
+            "ru": "Перезапустите сервер ADB и переподключите кабель",
+            "en": "Restart ADB server and reconnect cable"
+          },
+          "instruction": {
+            "ru": "Сбросьте демон ADB и переключите режим USB на телефоне на «Передача файлов (MTP)».",
+            "en": "Restart the ADB daemon and switch phone USB mode to File Transfer (MTP)."
+          },
+          "command": "adb kill-server && adb start-server && adb devices",
+          "commandSearchQuery": "adb"
+        },
+        {
+          "id": "adb_empty",
+          "title": {
+            "ru": "Проверьте кабель, USB-отладку и udev (на Linux)",
+            "en": "Check cable, USB debugging and Linux udev"
+          },
+          "instruction": {
+            "ru": "Убедитесь, что кабель поддерживает передачу данных (не только зарядку), включена «Отладка по USB», а на Linux устройство видно в lsusb.",
+            "en": "Confirm the cable supports data (not charge-only), USB debugging is on, and Linux sees the device in lsusb."
+          },
+          "command": "lsusb",
+          "commandSearchQuery": "lsusb"
+        }
+      ]
+    },
+    {
+      "id": "android-adb-wifi-connect",
+      "os": [
+        "android"
+      ],
+      "title": {
+        "ru": "Подключение по беспроводному ADB (Wi-Fi)",
+        "en": "Wireless ADB connection over Wi-Fi (Android)"
+      },
+      "summary": {
+        "ru": "Подключаем Android 11+ через adb pair/connect или классический adb tcpip 5555.",
+        "en": "Connect Android 11+ via adb pair/connect or legacy adb tcpip 5555."
+      },
+      "tags": [
+        "adb",
+        "android",
+        "wifi",
+        "network"
+      ],
+      "triggers": [
+        "adb по wifi",
+        "беспроводная отладка adb",
+        "adb connect",
+        "adb pair",
+        "wireless adb",
+        "adb tcpip"
+      ],
+      "startStepId": "adb_wifi_ver",
+      "steps": [
+        {
+          "id": "adb_wifi_ver",
+          "title": {
+            "ru": "Убедитесь, что ПК и телефон в одной Wi-Fi сети",
+            "en": "Ensure PC and phone are on the same Wi-Fi"
+          },
+          "instruction": {
+            "ru": "На Android 11+ удобнее встроенная «Отладка по Wi-Fi» (без кабеля); на старых версиях нужен один раз кабель.",
+            "en": "On Android 11+ use built-in Wireless Debugging (cable-free); older versions need USB once."
+          },
+          "command": "adb devices",
+          "commandSearchQuery": "adb",
+          "question": {
+            "ru": "У вас Android 11+ с пунктом «Отладка по Wi-Fi»?",
+            "en": "Are you on Android 11+ with Wireless Debugging?"
+          },
+          "options": [
+            {
+              "label": {
+                "ru": "Да, Android 11+",
+                "en": "Yes, Android 11+"
+              },
+              "nextStepId": "adb_pair"
+            },
+            {
+              "label": {
+                "ru": "Нет / хочу через USB -> tcpip 5555",
+                "en": "No / use USB -> tcpip 5555"
+              },
+              "nextStepId": "adb_tcpip"
+            }
+          ]
+        },
+        {
+          "id": "adb_pair",
+          "title": {
+            "ru": "Выполните сопряжение (adb pair) и подключение (adb connect)",
+            "en": "Pair (adb pair) then connect (adb connect)"
+          },
+          "instruction": {
+            "ru": "Откройте «Отладка по Wi-Fi» -> «Подключить устройство с помощью кода», введите IP:порт и 6-значный код, затем подключитесь к основному порту.",
+            "en": "Open Wireless Debugging -> Pair device with pairing code, enter IP:port and 6-digit code, then connect to the main port."
+          },
+          "command": "adb pair <IP>:<порт_пары> && adb connect <IP>:<порт>",
+          "commandSearchQuery": "adb"
+        },
+        {
+          "id": "adb_tcpip",
+          "title": {
+            "ru": "Переведите ADB на порт 5555 по USB и подключитесь по Wi-Fi",
+            "en": "Switch ADB to TCP 5555 via USB then connect"
+          },
+          "instruction": {
+            "ru": "Подключите кабель, выполните команду, затем отключите кабель и подключитесь по IP телефона.",
+            "en": "Connect USB, run tcpip 5555, unplug USB, and connect to the phone's Wi-Fi IP."
+          },
+          "command": "adb tcpip 5555 && adb connect <IP_телефона>:5555",
+          "commandSearchQuery": "adb"
+        }
+      ]
+    },
+    {
+      "id": "android-no-internet-wifi",
+      "os": [
+        "android"
+      ],
+      "title": {
+        "ru": "Нет интернета на Android (Wi-Fi / Private DNS / VPN)",
+        "en": "No internet on Android (Wi-Fi / Private DNS / VPN)"
+      },
+      "summary": {
+        "ru": "Проверяем связь по IP, Private DNS (DoT), зависший VPN и состояние сети через ADB/Termux.",
+        "en": "Check IP ping, Private DNS (DoT), stuck VPN and connectivity via ADB/Termux."
+      },
+      "tags": [
+        "android",
+        "internet",
+        "wifi",
+        "dns",
+        "vpn"
+      ],
+      "triggers": [
+        "нет интернета на андроид",
+        "андроид нет сети",
+        "android no internet",
+        "android wifi no internet",
+        "private dns android"
+      ],
+      "startStepId": "and_ping",
+      "steps": [
+        {
+          "id": "and_ping",
+          "title": {
+            "ru": "Проверьте пинг по IP и по домену",
+            "en": "Test IP ping vs domain ping"
+          },
+          "instruction": {
+            "ru": "Выполните в Termux (или через adb shell), чтобы отделить сбой Private DNS от обрыва сети.",
+            "en": "Run in Termux (or via adb shell) to separate Private DNS issues from link failure."
+          },
+          "command": "ping -c 4 8.8.8.8 && ping -c 2 example.com",
+          "commandSearchQuery": "ping",
+          "question": {
+            "ru": "IP 8.8.8.8 пингуется, а домен example.com — нет?",
+            "en": "Does 8.8.8.8 reply while example.com fails?"
+          },
+          "options": [
+            {
+              "label": {
+                "ru": "Да, IP работает, домен — нет",
+                "en": "Yes, IP works, domain fails"
+              },
+              "nextStepId": "and_private_dns"
+            },
+            {
+              "label": {
+                "ru": "Нет, даже 8.8.8.8 не пингуется",
+                "en": "No, even 8.8.8.8 fails"
+              },
+              "nextStepId": "and_vpn_check"
+            }
+          ]
+        },
+        {
+          "id": "and_private_dns",
+          "title": {
+            "ru": "Проверьте «Персональный DNS-сервер» (Private DNS)",
+            "en": "Check Private DNS setting"
+          },
+          "instruction": {
+            "ru": "Частая причина на Android: недоступный кастомный Private DNS (например dns.adguard.com). Временно переключите Private DNS в «Автоматически» или «Выкл».",
+            "en": "Common Android cause: unreachable custom Private DNS. Temporarily switch Private DNS to Automatic or Off."
+          },
+          "command": "adb shell settings get global private_dns_mode",
+          "commandSearchQuery": "adb"
+        },
+        {
+          "id": "and_vpn_check",
+          "title": {
+            "ru": "Проверьте активный VPN / «Блокировать подключения без VPN»",
+            "en": "Check active VPN / Block connections without VPN"
+          },
+          "instruction": {
+            "ru": "Если включён kill-switch VPN, при обрыве VPN весь трафик блокируется. Проверьте Настройки -> Сеть -> VPN или dumpsys connectivity.",
+            "en": "If VPN 'Block connections without VPN' is enabled, a dropped VPN blocks all traffic. Check Settings -> Network -> VPN or dumpsys connectivity."
+          },
+          "command": "adb shell dumpsys connectivity | grep -i -E 'Active default|VPN'",
+          "commandSearchQuery": "adb"
+        }
+      ]
+    },
+    {
+      "id": "android-storage-full",
+      "os": [
+        "android"
+      ],
+      "title": {
+        "ru": "Закончилась память на Android / не ставятся приложения",
+        "en": "Android storage full / cannot install apps"
+      },
+      "summary": {
+        "ru": "Проверяем свободное место, очищаем системные кэши через ADB или ищем тяжёлые файлы в Termux.",
+        "en": "Check free space, trim caches via ADB or locate large files in Termux."
+      },
+      "tags": [
+        "android",
+        "storage",
+        "disk",
+        "space",
+        "full"
+      ],
+      "triggers": [
+        "закончилась память андроид",
+        "мало памяти на телефоне",
+        "не устанавливается apk",
+        "android storage full",
+        "insufficient storage"
+      ],
+      "startStepId": "and_df",
+      "steps": [
+        {
+          "id": "and_df",
+          "title": {
+            "ru": "Проверьте занятое место в /data и /sdcard",
+            "en": "Check space on /data and /sdcard"
+          },
+          "instruction": {
+            "ru": "Выполните в Termux или через adb shell.",
+            "en": "Run in Termux or via adb shell."
+          },
+          "command": "df -h /data /sdcard",
+          "commandSearchQuery": "df",
+          "question": {
+            "ru": "Есть доступ по ADB с ПК или вы работаете прямо в Termux?",
+            "en": "Are you using ADB from PC or working directly in Termux?"
+          },
+          "options": [
+            {
+              "label": {
+                "ru": "Есть ADB с ПК — очистить кэши",
+                "en": "Have ADB — trim app caches"
+              },
+              "nextStepId": "and_trim_cache"
+            },
+            {
+              "label": {
+                "ru": "В Termux — найти крупные папки",
+                "en": "In Termux — find large folders"
+              },
+              "nextStepId": "and_du_sdcard"
+            }
+          ]
+        },
+        {
+          "id": "and_trim_cache",
+          "title": {
+            "ru": "Безопасно очистите кэши приложений через ADB",
+            "en": "Safely trim app caches via ADB"
+          },
+          "instruction": {
+            "ru": "Запрашивает у Android освободить кэши приложений без удаления ваших данных.",
+            "en": "Asks Android to trim app caches without deleting user data."
+          },
+          "command": "adb shell pm trim-caches 999G",
+          "commandSearchQuery": "adb"
+        },
+        {
+          "id": "and_du_sdcard",
+          "title": {
+            "ru": "Найдите самые большие папки в памяти телефона",
+            "en": "Find largest folders in phone storage"
+          },
+          "instruction": {
+            "ru": "Покажет, какие каталоги в ~/storage/shared (Telegram, DCIM, Download) занимают больше всего места.",
+            "en": "Shows which folders in ~/storage/shared (Telegram, DCIM, Download) take the most space."
+          },
+          "command": "du -h -d 1 ~/storage/shared 2>/dev/null | sort -hr | head -n 15",
+          "commandSearchQuery": "du"
+        }
+      ]
+    },
+    {
+      "id": "android-app-crash-logcat",
+      "os": [
+        "android"
+      ],
+      "title": {
+        "ru": "Приложение вылетает на Android / диагностика через logcat",
+        "en": "Android app crashing / diagnose via logcat"
+      },
+      "summary": {
+        "ru": "Снимаем ошибки и stacktrace через adb logcat и проверяем, помогает ли очистка кэша/данных.",
+        "en": "Capture crash stacktraces via adb logcat and test cache/data reset."
+      },
+      "tags": [
+        "android",
+        "adb",
+        "crash",
+        "logs"
+      ],
+      "triggers": [
+        "вылетает приложение андроид",
+        "android app crash",
+        "adb logcat ошибки",
+        "logcat crash",
+        "приложение закрывается android"
+      ],
+      "startStepId": "and_logcat",
+      "steps": [
+        {
+          "id": "and_logcat",
+          "title": {
+            "ru": "Снимите последние ошибки и падения из logcat",
+            "en": "Capture recent crash errors from logcat"
+          },
+          "instruction": {
+            "ru": "Воспроизведите вылет приложения и сразу выполните команду, чтобы увидеть Java/Native stacktrace.",
+            "en": "Reproduce the crash and immediately run this command to capture the stacktrace."
+          },
+          "command": "adb logcat -d -b crash *:E | tail -n 60",
+          "commandSearchQuery": "adb",
+          "question": {
+            "ru": "Нужно сбросить данные проблемного приложения или сохранить полный лог?",
+            "en": "Reset app data or filter logs by package?"
+          },
+          "options": [
+            {
+              "label": {
+                "ru": "Очистить данные приложения (pm clear)",
+                "en": "Clear app data (pm clear)"
+              },
+              "nextStepId": "and_pm_clear"
+            },
+            {
+              "label": {
+                "ru": "Отфильтровать живой logcat по пакету",
+                "en": "Stream live logcat for package"
+              },
+              "nextStepId": "and_logcat_live"
+            }
+          ]
+        },
+        {
+          "id": "and_pm_clear",
+          "title": {
+            "ru": "Сбросьте данные и кэш приложения",
+            "en": "Clear app data and cache"
+          },
+          "instruction": {
+            "ru": "Внимание: удалит локальные настройки и сессию выбранного приложения.",
+            "en": "Warning: deletes local settings and login session of the target app."
+          },
+          "command": "adb shell pm clear <com.example.app>",
+          "commandSearchQuery": "adb",
+          "danger": true
+        },
+        {
+          "id": "and_logcat_live",
+          "title": {
+            "ru": "Смотрите живой лог ошибок по PID приложения",
+            "en": "Stream live logs for the app PID"
+          },
+          "instruction": {
+            "ru": "Фильтрует вывод logcat только для конкретного пакета.",
+            "en": "Filters live logcat output to a specific package."
+          },
+          "command": "adb logcat --pid=$(adb shell pidof -s <com.example.app>)",
+          "commandSearchQuery": "adb"
+        }
+      ]
+    },
+    {
+      "id": "termux-no-storage-access",
+      "os": [
+        "android"
+      ],
+      "title": {
+        "ru": "Termux не видит файлы / нет доступа к /sdcard",
+        "en": "Termux cannot access files / /sdcard permission denied"
+      },
+      "summary": {
+        "ru": "Настраиваем ~/storage через termux-setup-storage и проверяем разрешения Android.",
+        "en": "Configure ~/storage via termux-setup-storage and verify Android storage permissions."
+      },
+      "tags": [
+        "termux",
+        "android",
+        "storage",
+        "permission"
+      ],
+      "triggers": [
+        "termux нет доступа к файлам",
+        "termux sdcard permission denied",
+        "termux не видит память",
+        "термукс нет доступа",
+        "termux storage",
+        "termux-setup-storage"
+      ],
+      "startStepId": "tmx_setup",
+      "steps": [
+        {
+          "id": "tmx_setup",
+          "title": {
+            "ru": "Запустите termux-setup-storage",
+            "en": "Run termux-setup-storage"
+          },
+          "instruction": {
+            "ru": "Создаёт симлинки в ~/storage и запрашивает у Android разрешение на доступ к памяти.",
+            "en": "Creates ~/storage symlinks and prompts Android for storage permission."
+          },
+          "command": "termux-setup-storage",
+          "commandSearchQuery": "termux-setup-storage",
+          "question": {
+            "ru": "После этого ls ~/storage/shared показывает файлы?",
+            "en": "Does ls ~/storage/shared list files now?"
+          },
+          "options": [
+            {
+              "label": {
+                "ru": "Нет, всё ещё Permission denied",
+                "en": "No, still Permission denied"
+              },
+              "nextStepId": "tmx_android_perm"
+            },
+            {
+              "label": {
+                "ru": "Да, файлы видны!",
+                "en": "Yes, files are visible!"
+              },
+              "nextStepId": "tmx_verify"
+            }
+          ]
+        },
+        {
+          "id": "tmx_android_perm",
+          "title": {
+            "ru": "Выдайте разрешение «Все файлы» в настройках Android",
+            "en": "Grant All Files Access in Android settings"
+          },
+          "instruction": {
+            "ru": "На Android 11+ откройте Настройки -> Приложения -> Termux -> Разрешения -> Файлы и медиа (Разрешить доступ ко всем файлам), затем повторите termux-setup-storage.",
+            "en": "On Android 11+, go to Settings -> Apps -> Termux -> Permissions -> Files and media -> Allow management of all files, then re-run termux-setup-storage."
+          },
+          "command": "ls -la ~/storage/shared",
+          "commandSearchQuery": "ls ~/storage"
+        },
+        {
+          "id": "tmx_verify",
+          "title": {
+            "ru": "Проверьте пути в ~/storage",
+            "en": "Verify ~/storage paths"
+          },
+          "instruction": {
+            "ru": "Используйте ~/storage/downloads, ~/storage/dcim и ~/storage/shared вместо прямого /sdcard.",
+            "en": "Use ~/storage/downloads, ~/storage/dcim, and ~/storage/shared for reliable access."
+          },
+          "command": "ls -la ~/storage",
+          "commandSearchQuery": "ls ~/storage"
+        }
+      ]
+    },
+    {
+      "id": "termux-pkg-mirror-broken",
+      "os": [
+        "android"
+      ],
+      "title": {
+        "ru": "Ошибки pkg update / сломанное зеркало в Termux",
+        "en": "pkg update errors / broken mirror in Termux"
+      },
+      "summary": {
+        "ru": "Меняем зеркало репозитория через termux-change-repo и чиним прерванный dpkg.",
+        "en": "Switch repository mirror via termux-change-repo and repair interrupted dpkg."
+      },
+      "tags": [
+        "termux",
+        "android",
+        "package",
+        "mirror",
+        "broken"
+      ],
+      "triggers": [
+        "termux pkg update ошибка",
+        "сломался pkg termux",
+        "termux repository under maintenance",
+        "термукс не ставятся пакеты",
+        "termux mirror error",
+        "termux-change-repo"
+      ],
+      "startStepId": "tmx_repo",
+      "steps": [
+        {
+          "id": "tmx_repo",
+          "title": {
+            "ru": "Смените зеркало репозитория Termux",
+            "en": "Change the Termux repository mirror"
+          },
+          "instruction": {
+            "ru": "Выберите группу зеркал (например, Grimler или автоматический выбор) — стандартное зеркало часто бывает недоступно или заблокировано.",
+            "en": "Pick a working mirror group (e.g. Grimler or auto-rotation) — default mirrors can be down or blocked."
+          },
+          "command": "termux-change-repo",
+          "commandSearchQuery": "termux-change-repo",
+          "question": {
+            "ru": "После смены зеркала pkg update заработал?",
+            "en": "Did pkg update succeed after changing the mirror?"
+          },
+          "options": [
+            {
+              "label": {
+                "ru": "Да, но есть ошибка dpkg / зависимостей",
+                "en": "Yes, but dpkg/dependency error remains"
+              },
+              "nextStepId": "tmx_dpkg"
+            },
+            {
+              "label": {
+                "ru": "Нет, ошибка соединения / SSL",
+                "en": "No, connection or SSL error"
+              },
+              "nextStepId": "tmx_check_mirror"
+            }
+          ]
+        },
+        {
+          "id": "tmx_dpkg",
+          "title": {
+            "ru": "Исправьте прерванную установку пакетов",
+            "en": "Repair interrupted package installation"
+          },
+          "instruction": {
+            "ru": "Доконфигурируйте пакеты и обновите базу.",
+            "en": "Finish interrupted configuration and upgrade packages."
+          },
+          "command": "dpkg --configure -a && pkg upgrade",
+          "commandSearchQuery": "pkg upgrade"
+        },
+        {
+          "id": "tmx_check_mirror",
+          "title": {
+            "ru": "Проверьте зеркала и версию Termux",
+            "en": "Check mirrors and Termux source"
+          },
+          "instruction": {
+            "ru": "Если Termux был установлен из Google Play (устаревшая версия), установите актуальный Termux с F-Droid или GitHub Releases.",
+            "en": "If Termux was installed from Google Play (deprecated), install the maintained build from F-Droid or GitHub Releases."
+          },
+          "command": "pkg --check-mirror update",
+          "commandSearchQuery": "pkg --check-mirror"
+        }
+      ]
+    },
+    {
+      "id": "termux-network-dns",
+      "os": [
+        "android"
+      ],
+      "title": {
+        "ru": "Нет сети или DNS в Termux (Android)",
+        "en": "No network or DNS in Termux (Android)"
+      },
+      "summary": {
+        "ru": "Проверяем пинг, curl, DNS и ограничения фоновой сети/VPN на Android.",
+        "en": "Test ping, curl, DNS and Android background network/VPN restrictions."
+      },
+      "tags": [
+        "termux",
+        "android",
+        "internet",
+        "network",
+        "dns"
+      ],
+      "triggers": [
+        "нет интернета в termux",
+        "termux no internet",
+        "termux dns error",
+        "термукс нет сети",
+        "termux could not resolve host"
+      ],
+      "startStepId": "tmx_ping",
+      "steps": [
+        {
+          "id": "tmx_ping",
+          "title": {
+            "ru": "Проверьте связь по IP и HTTPS в Termux",
+            "en": "Test IP ping and HTTPS in Termux"
+          },
+          "instruction": {
+            "ru": "Проверьте, есть ли сеть в самом Termux.",
+            "en": "Check whether Termux has IP and HTTPS connectivity."
+          },
+          "command": "ping -c 4 8.8.8.8 && curl -I https://packages.termux.dev",
+          "commandSearchQuery": "ping",
+          "question": {
+            "ru": "IP пингуется, а curl пишет Could not resolve host?",
+            "en": "Does IP ping work while curl says Could not resolve host?"
+          },
+          "options": [
+            {
+              "label": {
+                "ru": "Да, проблема с DNS",
+                "en": "Yes, DNS resolution issue"
+              },
+              "nextStepId": "tmx_dns"
+            },
+            {
+              "label": {
+                "ru": "Нет, вообще нет доступа в сеть",
+                "en": "No, no network access at all"
+              },
+              "nextStepId": "tmx_net_perm"
+            }
+          ]
+        },
+        {
+          "id": "tmx_dns",
+          "title": {
+            "ru": "Проверьте $PREFIX/etc/resolv.conf и Private DNS",
+            "en": "Check $PREFIX/etc/resolv.conf and Private DNS"
+          },
+          "instruction": {
+            "ru": "Посмотрите настройки DNS в Termux и проверьте, не включён ли сломанный Private DNS в настройках Android.",
+            "en": "Inspect Termux DNS config and verify Android Private DNS is not pointing to an unreachable server."
+          },
+          "command": "cat $PREFIX/etc/resolv.conf 2>/dev/null; getprop net.dns1",
+          "commandSearchQuery": "resolv"
+        },
+        {
+          "id": "tmx_net_perm",
+          "title": {
+            "ru": "Проверьте VPN, режим экономии трафика и разрешения сети",
+            "en": "Check VPN, Data Saver and app network permissions"
+          },
+          "instruction": {
+            "ru": "Убедитесь, что у Termux не ограничен доступ к Wi-Fi/мобильной сети в настройках Android и не включён блокирующий VPN.",
+            "en": "Ensure Android Data Saver or per-app firewall is not blocking Termux on Wi-Fi/cellular, and check active VPNs."
+          },
+          "command": "ifconfig 2>/dev/null || ip addr",
+          "commandSearchQuery": "ip"
+        }
+      ]
+    },
+    {
+      "id": "termux-ssh-access",
+      "os": [
+        "android"
+      ],
+      "title": {
+        "ru": "Не подключается по SSH к Termux (порт 8022)",
+        "en": "Cannot SSH into Termux (port 8022)"
+      },
+      "summary": {
+        "ru": "Проверяем запуск sshd, порт 8022, пароль/ключи и локальный IP телефона.",
+        "en": "Check sshd daemon, port 8022, password/keys and phone LAN IP."
+      },
+      "tags": [
+        "termux",
+        "android",
+        "ssh",
+        "remote",
+        "port"
+      ],
+      "triggers": [
+        "ssh termux",
+        "не подключается ssh термукс",
+        "termux sshd",
+        "termux port 8022",
+        "ssh to android termux"
+      ],
+      "startStepId": "tmx_sshd",
+      "steps": [
+        {
+          "id": "tmx_sshd",
+          "title": {
+            "ru": "Убедитесь, что sshd запущен и слушает порт 8022",
+            "en": "Ensure sshd is running on port 8022"
+          },
+          "instruction": {
+            "ru": "В Termux SSH работает на порту 8022 (не 22!). Запустите sshd и проверьте процесс.",
+            "en": "Termux sshd listens on port 8022 (not 22!). Start sshd and verify it is running."
+          },
+          "command": "sshd && pgrep -a sshd",
+          "commandSearchQuery": "sshd",
+          "question": {
+            "ru": "sshd запущен, но при подключении просит пароль и не пускает?",
+            "en": "Is sshd running, but login fails / asks password?"
+          },
+          "options": [
+            {
+              "label": {
+                "ru": "Да, не подходит пароль/логин",
+                "en": "Yes, login/password rejected"
+              },
+              "nextStepId": "tmx_passwd"
+            },
+            {
+              "label": {
+                "ru": "Нет, Connection refused / timeout с ПК",
+                "en": "No, Connection refused / timeout from PC"
+              },
+              "nextStepId": "tmx_ip"
+            }
+          ]
+        },
+        {
+          "id": "tmx_passwd",
+          "title": {
+            "ru": "Узнайте имя пользователя и задайте пароль в Termux",
+            "en": "Check username and set password in Termux"
+          },
+          "instruction": {
+            "ru": "В Termux нужно явно задать пароль командой passwd (или положить публичный ключ в ~/.ssh/authorized_keys).",
+            "en": "Set a password with passwd in Termux (or add your public key to ~/.ssh/authorized_keys)."
+          },
+          "command": "whoami && passwd",
+          "commandSearchQuery": "passwd"
+        },
+        {
+          "id": "tmx_ip",
+          "title": {
+            "ru": "Узнайте Wi-Fi IP телефона и подключайтесь на порт 8022",
+            "en": "Find phone Wi-Fi IP and connect on port 8022"
+          },
+          "instruction": {
+            "ru": "На ПК подключайтесь командой ssh -p 8022 <user>@<IP_телефона> (в одной Wi-Fi сети).",
+            "en": "From your PC, connect using ssh -p 8022 <user>@<phone_IP> on the same Wi-Fi."
+          },
+          "command": "ip -br addr && echo 'PC: ssh -p 8022 user@<IP>'",
+          "commandSearchQuery": "ip"
+        }
+      ]
+    },
+    {
+      "id": "termux-background-killed",
+      "os": [
+        "android"
+      ],
+      "title": {
+        "ru": "Android убивает Termux в фоне (Phantom Process Killer)",
+        "en": "Android kills Termux in background (Phantom Process Killer)"
+      },
+      "summary": {
+        "ru": "Включаем wake-lock, отключаем оптимизацию батареи и снимаем лимит phantom processes через ADB.",
+        "en": "Enable wake-lock, disable battery optimization and raise phantom process limit via ADB."
+      },
+      "tags": [
+        "termux",
+        "android",
+        "background",
+        "battery",
+        "adb"
+      ],
+      "triggers": [
+        "android убивает termux",
+        "termux закрывается в фоне",
+        "process completed signal 9",
+        "phantom process killer",
+        "termux killed background",
+        "termux wake lock"
+      ],
+      "startStepId": "tmx_wakelock",
+      "steps": [
+        {
+          "id": "tmx_wakelock",
+          "title": {
+            "ru": "Включите wake-lock и уберите оптимизацию батареи",
+            "en": "Enable wake-lock and disable battery optimization"
+          },
+          "instruction": {
+            "ru": "Удерживает CPU от засыпания; также в настройках Android поставьте для Termux «Батарея -> Без ограничений».",
+            "en": "Keeps CPU awake; also set Termux to Battery -> Unrestricted in Android settings."
+          },
+          "command": "termux-wake-lock",
+          "commandSearchQuery": "termux-wake-lock",
+          "question": {
+            "ru": "Termux всё равно закрывается с '[Process completed (signal 9)]' на Android 12+?",
+            "en": "Still getting '[Process completed (signal 9)]' on Android 12+?"
+          },
+          "options": [
+            {
+              "label": {
+                "ru": "Да, signal 9 (Phantom Process Killer)",
+                "en": "Yes, signal 9 (Phantom Process Killer)"
+              },
+              "nextStepId": "tmx_phantom_adb"
+            },
+            {
+              "label": {
+                "ru": "Нет, wake-lock помог",
+                "en": "No, wake-lock fixed it"
+              },
+              "nextStepId": "tmx_wakelock_done"
+            }
+          ]
+        },
+        {
+          "id": "tmx_phantom_adb",
+          "title": {
+            "ru": "Отключите мониторинг Phantom Processes через ADB с ПК",
+            "en": "Disable Phantom Process Killer via ADB"
+          },
+          "instruction": {
+            "ru": "На Android 12–14 выполните с ПК по ADB (или включите «Отключить ограничения дочерних процессов» в «Для разработчиков»).",
+            "en": "On Android 12–14 run via ADB from PC (or toggle 'Disable child process restrictions' in Developer Options)."
+          },
+          "command": "adb shell \"/system/bin/device_config set_sync_disabled_for_tests persistent\" && adb shell \"/system/bin/device_config put activity_manager max_phantom_processes 2147483647\"",
+          "commandSearchQuery": "adb"
+        },
+        {
+          "id": "tmx_wakelock_done",
+          "title": {
+            "ru": "Как отключить wake-lock, когда фоновая задача не нужна",
+            "en": "Release wake-lock when done"
+          },
+          "instruction": {
+            "ru": "Чтобы не расходовать батарею лишний раз, после завершения задачи выполните termux-wake-unlock.",
+            "en": "To save battery when finished, release the lock with termux-wake-unlock."
+          },
+          "command": "termux-wake-unlock",
+          "commandSearchQuery": "termux-wake-lock"
+        }
+      ]
+    }
+  ]
+}
