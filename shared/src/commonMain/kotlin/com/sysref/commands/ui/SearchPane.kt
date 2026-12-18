@@ -25,6 +25,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
@@ -46,7 +48,10 @@ import androidx.compose.ui.unit.sp
 import com.sysref.commands.CommandEntry
 import com.sysref.commands.CommandExample
 import com.sysref.commands.SearchFilter
-import com.sysref.commands.filterCommands
+import com.sysref.commands.CommandSearchIndex
+import com.sysref.commands.DiagnosticOsFilter
+import com.sysref.commands.DiagnosticScenario
+import com.sysref.commands.ScenarioSearchIndex
 import com.sysref.commands.resources.Res
 import com.sysref.commands.resources.chip_favorites
 import com.sysref.commands.resources.chip_favorites_description
@@ -68,6 +73,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun SearchPane(
     commands: List<CommandEntry>,
+    scenarios: List<DiagnosticScenario> = emptyList(),
     query: String,
     onQuery: (String) -> Unit,
     filter: SearchFilter,
@@ -77,6 +83,7 @@ internal fun SearchPane(
     favorites: Set<String>,
     onToggleFavorite: (CommandEntry) -> Unit,
     onCopy: (CommandEntry) -> Unit,
+    onCopyCommand: (String, Boolean) -> Unit = { _, _ -> },
     focusSearchTick: Int = 0,
     onCopyExample: (CommandEntry, CommandExample) -> Unit = { _, _ -> },
     history: List<String> = emptyList(),
@@ -86,8 +93,15 @@ internal fun SearchPane(
 ) {
     val focus = remember { FocusRequester() }
     val trimmed = query.trim()
-    val results = remember(commands, trimmed, filter, favorites, favoritesOnly) {
-        filterCommands(commands, trimmed, filter, favorites, favoritesOnly)
+    val commandIndex = remember(commands) { CommandSearchIndex(commands) }
+    val scenarioIndex = remember(scenarios) { ScenarioSearchIndex(scenarios) }
+    var diagOsFilter by remember(filter) { mutableStateOf(DiagnosticOsFilter.fromSearchFilter(filter)) }
+    val scenarioMatches = remember(scenarioIndex, trimmed, favoritesOnly) {
+        if (favoritesOnly || trimmed.isEmpty()) emptyList()
+        else scenarioIndex.search(trimmed, DiagnosticOsFilter.ALL, limit = 8)
+    }
+    val results = remember(commandIndex, trimmed, filter, favorites, favoritesOnly) {
+        commandIndex.search(trimmed, filter, favorites, favoritesOnly)
     }
     LaunchedEffect(Unit) {
         if (query.isEmpty() && !favoritesOnly) runCatching { focus.requestFocus() }
@@ -116,16 +130,33 @@ internal fun SearchPane(
                 CenterNote(stringResource(Res.string.favorites_none_for_platform))
             results.isEmpty() && favoritesOnly ->
                 CenterNote(stringResource(Res.string.favorites_no_matches))
-            results.isEmpty() -> CenterNote(stringResource(Res.string.no_matches))
+            results.isEmpty() && scenarioMatches.isEmpty() -> CenterNote(stringResource(Res.string.no_matches))
             else -> LazyColumn(Modifier.fillMaxSize()) {
-                item {
-                    Hint(
-                        if (favoritesOnly && blank) {
-                            pluralStringResource(Res.plurals.favorites_count, results.size, results.size)
-                        } else {
-                            pluralStringResource(Res.plurals.matches_count, results.size, results.size)
-                        },
-                    )
+                if (scenarioMatches.isNotEmpty()) {
+                    item(key = "diagnostics-section") {
+                        DiagnosticSection(
+                            matches = scenarioMatches,
+                            osFilter = diagOsFilter,
+                            onOsFilter = { diagOsFilter = it },
+                            onCopyCommand = onCopyCommand,
+                            onSearchCommand = { cmdQuery ->
+                                onFilter(SearchFilter.ALL)
+                                onQuery(cmdQuery)
+                            },
+                        )
+                        Rule()
+                    }
+                }
+                if (results.isNotEmpty()) {
+                    item {
+                        Hint(
+                            if (favoritesOnly && blank) {
+                                pluralStringResource(Res.plurals.favorites_count, results.size, results.size)
+                            } else {
+                                pluralStringResource(Res.plurals.matches_count, results.size, results.size)
+                            },
+                        )
+                    }
                 }
                 items(results, key = { it.id }) { entry ->
                     CommandBlock(

@@ -129,4 +129,19 @@
         <item quantity="one">// ★ favorites: %1$d command</item>
         <item quantity="other">// ★ favorites: %1$d commands</item>
     </plurals>
+    <string name="diag_section_title">// diagnostics</string>
+    <string name="diag_os_all">all</string>
+    <string name="diag_os_linux">Linux</string>
+    <string name="diag_os_windows">Windows</string>
+    <string name="diag_os_android">Android</string>
+    <string name="diag_step_counter">step %1$d</string>
+    <string name="diag_back">&lt; back</string>
+    <string name="diag_reset">reset</string>
+    <string name="diag_mode_flat">all steps</string>
+    <string name="diag_mode_tree">interactive</string>
+    <string name="diag_copy">[ copy ]</string>
+    <string name="diag_find_cmd">[ find ]</string>
+    <string name="diag_done">✓ diagnostic branch complete</string>
+    <string name="diag_no_for_os">no scenarios for this OS — choose «all»</string>
+    <string name="diag_more_scenarios">other scenarios:</string>
 </resources>

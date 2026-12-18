@@ -32,6 +32,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.sysref.commands.AppSettings
 import com.sysref.commands.CommandEntry
+import com.sysref.commands.DiagnosticScenario
 import com.sysref.commands.CommandExample
 import com.sysref.commands.FavoritesStorage
 import com.sysref.commands.HistoryStorage
@@ -43,6 +44,7 @@ import com.sysref.commands.SearchFilter
 import com.sysref.commands.addToHistory
 import com.sysref.commands.hasPlaceholders
 import com.sysref.commands.loadCommands
+import com.sysref.commands.loadDiagnosticScenarios
 import com.sysref.commands.migrateFavorites
 import com.sysref.commands.rememberParams
 import com.sysref.commands.removeFromHistory
@@ -57,6 +59,8 @@ import com.sysref.commands.toggleFavorite
 import com.sysref.commands.update.AppUpdater
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
@@ -67,7 +71,7 @@ internal val LocalEnglishDescriptions = staticCompositionLocalOf { false }
 
 private sealed interface LoadState {
     data object Loading : LoadState
-    data class Ready(val commands: List<CommandEntry>) : LoadState
+    data class Ready(val commands: List<CommandEntry>, val scenarios: List<DiagnosticScenario>) : LoadState
     data class Failed(val message: String) : LoadState
 }
 
@@ -89,7 +93,11 @@ fun SysRefRoot(
     var settings by remember { mutableStateOf(settingsStorage.load()) }
     val state by produceState<LoadState>(LoadState.Loading) {
         value = try {
-            LoadState.Ready(loadCommands())
+            coroutineScope {
+                val cmds = async { loadCommands() }
+                val diags = async { runCatching { loadDiagnosticScenarios() }.getOrDefault(emptyList()) }
+                LoadState.Ready(cmds.await(), diags.await())
+            }
         } catch (error: Exception) {
             LoadState.Failed(error.message ?: error::class.simpleName.orEmpty())
         }
@@ -103,6 +111,7 @@ fun SysRefRoot(
             CompositionLocalProvider(LocalEnglishDescriptions provides english) {
                 SysRefApp(
             commands = (state as? LoadState.Ready)?.commands,
+            scenarios = (state as? LoadState.Ready)?.scenarios.orEmpty(),
             loadError = (state as? LoadState.Failed)?.message,
             favoritesStorage = favoritesStorage,
             historyStorage = historyStorage,
@@ -132,6 +141,7 @@ fun SysRefRoot(
 @Composable
 fun SysRefApp(
     commands: List<CommandEntry>?,
+    scenarios: List<DiagnosticScenario> = emptyList(),
     loadError: String? = null,
     favoritesStorage: FavoritesStorage,
     historyStorage: HistoryStorage = MemoryHistoryStorage(),
@@ -266,6 +276,7 @@ fun SysRefApp(
                     screen == Screen.SETTINGS -> SettingsPane(settings = settings, onSettings = onSettings)
                     screen == Screen.SEARCH -> SearchPane(
                         commands = commands,
+                        scenarios = scenarios,
                         query = query,
                         onQuery = { query = it },
                         filter = filter,
@@ -275,6 +286,7 @@ fun SysRefApp(
                         favorites = favorites,
                         onToggleFavorite = ::toggleStar,
                         onCopy = ::copy,
+                        onCopyCommand = ::requestCopy,
                         focusSearchTick = focusSearchTick,
                         onCopyExample = ::copyExample,
                         history = history,
